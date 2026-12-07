@@ -14,7 +14,13 @@ format: revealjs
 
 ```{r setup}
 library(tidyverse)
-library(imager)
+library(magick)
+
+# pixel di un'immagine magick come tabella R, G, B (valori 0-1)
+img_df <- function(img) {
+  a <- as.integer(img[[1]]) / 255 # array [y, x, canale]
+  tibble(R = as.vector(a[,,1]), G = as.vector(a[,,2]), B = as.vector(a[,,3]))
+}
 ```
 
 # Contenuti
@@ -444,12 +450,10 @@ left
 ::: {.column width="50%"}
 
 ```{r}
+# img <- image_read("example.jpg")
+img <- image_read("../images/boats.png")
 
-# img <- load.image("example.jpg")
-img <- boats
-
-df <- as.data.frame(img, wide = "c") |>
-  rename(R = c.1, G = c.2, B = c.3)
+df <- img_df(img)
 
 df_long <- tidyr::pivot_longer(df, c(R, G, B), names_to = "channel", values_to = "value")
 
@@ -555,8 +559,8 @@ Esempio:
 
 ```{r}
 # saturazione artificiale
-# img_sat <- imappend(list(img, imager::imstretch(img, c(0, 1))), "x")
-# plot(img_sat)
+# img_sat <- image_append(c(img, image_normalize(img)))
+# img_sat
 ```
 
 📌 Problema tipico: colori vividi a monitor → spenti in stampa
@@ -701,10 +705,10 @@ ggplot(rgb, aes(sat)) +
 
 ```{r}
 # analisi istogrammi RGB su crop
-crop <- crop.borders(img, 100, 100, 100, 100)
+info <- image_info(img) # toglie 100 px per lato
+crop <- image_crop(img, geometry_area(info$width - 200, info$height - 200, 100, 100))
 
-df_crop <- as.data.frame(crop, wide = "c") |>
-  rename(R = c.1, G = c.2, B = c.3) |>
+df_crop <- img_df(crop) |>
   tidyr::pivot_longer(c(R, G, B), names_to = "channel", values_to = "value")
 
 ggplot(df_crop, aes(value)) +

@@ -37,7 +37,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-bd69423b9bea120c8def6b967dd27540.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-84564fa42f86e24081f4c95a8e370636.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -658,13 +658,37 @@ Paolo Bosetti
 <h2>Com’è fatto un sensore (CMOS)</h2>
 <div class="columns">
 <div class="column">
-<p>Fotositi</p>
+<ul>
+<li>Un sensore d’immagine è una matrice di elementi sensibili alla luce</li>
+<li>Ogni elemento è chiamato <strong>fotosito</strong> (<em>sensel</em>)</li>
+<li>Ogni elemento fornisce una carica elettrica proporzionale al conteggio di fotoni che lo colpiscono</li>
+<li>È utile la <strong>metafora del secchio sotto la pioggia</strong></li>
+<li>Ogni fotosito (come un secchio) è caratterizzato da una <strong>capacità massima</strong> (profondità) e da una <strong>sensibilità</strong> (area)</li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>BSI vs.&nbsp;FSI</strong></p>
+</div>
+<div class="callout-content">
+<p>Sensori BSI hanno maggiore sensibilità (sezione specifica)</p>
+</div>
+</div>
+</div>
 </div><div class="column">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/fotosite.png" width="400"></p>
-<figcaption>Fotosito CMOS</figcaption>
-</figure>
+<div class="panel-tabset">
+<ul id="tabset-1" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-1-1">Illuminazione frontale (FSI)</a></li><li><a href="#tabset-1-2">Retroilluminato (BSI)</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1">
+<p><img data-src="../images/photosite-fsi.svg" style="width:100.0%" alt="Sezione di tre fotositi CMOS a illuminazione frontale: la luce attraversa le interconnessioni metalliche prima di raggiungere il fotodiodo"></p>
+</div>
+<div id="tabset-1-2">
+<p><img data-src="../images/photosite-bsi.svg" style="width:100.0%" alt="Sezione di tre fotositi CMOS retroilluminati: il fotodiodo è subito sotto il filtro, le interconnessioni sono dietro"></p>
+</div>
+</div>
 </div>
 </div></div>
 </section>
@@ -672,26 +696,74 @@ Paolo Bosetti
 <h2>Com’è fatto un sensore (CMOS)</h2>
 <div class="columns">
 <div class="column">
-<p>Color Filter Array</p>
+<p>Estrarre i colori: <em>Color Filter Array</em></p>
+<ul>
+<li>Un fotosito conta i fotoni <strong>indipendentemente</strong> dalla loro lunghezza d’onda (colore)</li>
+<li>Per ricostruire il colore si usa il trucco dell’occhio umano:
+<ul>
+<li>si usano fotositi che filtrano i tre colori RGB</li>
+<li>l’alternanza dei filtri segue uno schema con la metà dei fotositi sensibile al <span class="bgreen">verde</span>, 1/4 al <span class="bred">rosso</span> e 1/4 al <span class="bblue">blu</span></li>
+<li>sono più o meno lo stesso rapporto tra i coni dell’occhio umano</li>
+</ul></li>
+</ul>
 </div><div class="column">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/cfa.png" width="400"></p>
-<figcaption>CFA</figcaption>
-</figure>
-</div>
+<p><img data-src="../images/cfa.svg" style="width:100.0%" alt="Filtri R, G e B sopra tre fotositi: ciascuno lascia passare un solo colore; sotto, le posizioni di ogni colore nel mosaico di Bayer"></p>
 </div></div>
 </section>
 <section id="color-filter-array-cfa" class="slide level2">
 <h2><em>Color Filter Array</em> (CFA)</h2>
 <div class="columns">
 <div class="column">
-<p>Bayer o X-Trans</p>
+<p>CFA Bayer o X-Trans?</p>
+<ul>
+<li>La maggior parte delle macchine fotografiche ha sensori con reticolo <strong>Bayer</strong></li>
+<li>Le camere Fujifilm (APS-C serie X) hanno il reticolo <strong>X-Trans</strong>
+<ul>
+<li>stesso rapporto tra i tre colori 2:1:1</li>
+<li>meno sensibilità agli artefatti di tipo <strong>aliasing</strong></li>
+<li>non richiedo il <strong>filtro anitaliasing</strong></li>
+<li>a pari condizioni danno un’immagine più nitida</li>
+<li>a basse risoluzioni possono dare artefatti su superfici particolari (rocce)</li>
+</ul></li>
+</ul>
 </div><div class="column">
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img data-src="../images/bayer-vs-xtrans.png"></p>
 <figcaption>CFA Bayer (sx) e X-Trans (dx)</figcaption>
+</figure>
+</div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Nota</strong></p>
+</div>
+<div class="callout-content">
+<p>Esistono ancche i sensori <strong>Foveon</strong> (Sigma) che non hanno una CFA, ma tre fotositi uno sopra l’altro.</p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="filtro-antialiasing" class="slide level2">
+<h2>Filtro <em>antialiasing</em></h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Il sensore <strong>campiona</strong> l’immagine: un valore per pixel</li>
+<li>Un dettaglio più fine di <strong>2 pixel per ciclo</strong> (limite di <em>Nyquist</em>) non può essere registrato correttamente</li>
+<li>Peggio: i campioni coincidono con quelli di una struttura <strong>falsa e più grossolana</strong> (<em>alias</em>), che compare nell’immagine come <strong>moiré</strong> (tessuti, griglie, piume, schermi)</li>
+<li>Il moiré non si può togliere in postproduzione: non si sa più quale fosse la struttura vera</li>
+<li>Il <strong>filtro antialiasing</strong> (<em>optical low-pass filter</em>, OLPF) davanti al sensore sdoppia ogni punto di luce sui pixel vicini: elimina il dettaglio troppo fine <strong>prima</strong> del campionamento</li>
+<li>Il prezzo è una leggera perdita di <strong>nitidezza</strong>: per questo molte camere ad alta risoluzione ne fanno a meno, e il reticolo X-Trans lo rende meno necessario</li>
+</ul>
+</div><div class="column">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="../images/aliasing.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="Aliasing: una struttura più fine di 2 pixel campionata dai pixel produce una struttura falsa più lenta; il filtro antialiasing sdoppia ogni punto su pixel vicini e attenua il moiré su una lastra a zone"></p>
 </figure>
 </div>
 </div></div>

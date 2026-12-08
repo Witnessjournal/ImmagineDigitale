@@ -151,21 +151,28 @@
     "href": "presentations/colore.html#comè-fatto-un-sensore-cmos",
     "title": "L’immagine fotografica",
     "section": "Com’è fatto un sensore (CMOS)",
-    "text": "Com’è fatto un sensore (CMOS)\n\n\nFotositi\n\n\n\n\nFotosito CMOS"
+    "text": "Com’è fatto un sensore (CMOS)\n\n\n\nUn sensore d’immagine è una matrice di elementi sensibili alla luce\nOgni elemento è chiamato fotosito (sensel)\nOgni elemento fornisce una carica elettrica proporzionale al conteggio di fotoni che lo colpiscono\nÈ utile la metafora del secchio sotto la pioggia\nOgni fotosito (come un secchio) è caratterizzato da una capacità massima (profondità) e da una sensibilità (area)\n\n\n\n\n\n\n\nBSI vs. FSI\n\n\nSensori BSI hanno maggiore sensibilità (sezione specifica)\n\n\n\n\n\nIlluminazione frontale (FSI)Retroilluminato (BSI)"
   },
   {
     "objectID": "presentations/colore.html#comè-fatto-un-sensore-cmos-1",
     "href": "presentations/colore.html#comè-fatto-un-sensore-cmos-1",
     "title": "L’immagine fotografica",
     "section": "Com’è fatto un sensore (CMOS)",
-    "text": "Com’è fatto un sensore (CMOS)\n\n\nColor Filter Array\n\n\n\n\nCFA"
+    "text": "Com’è fatto un sensore (CMOS)\n\n\nEstrarre i colori: Color Filter Array\n\nUn fotosito conta i fotoni indipendentemente dalla loro lunghezza d’onda (colore)\nPer ricostruire il colore si usa il trucco dell’occhio umano:\n\nsi usano fotositi che filtrano i tre colori RGB\nl’alternanza dei filtri segue uno schema con la metà dei fotositi sensibile al verde, 1/4 al rosso e 1/4 al blu\nsono più o meno lo stesso rapporto tra i coni dell’occhio umano"
   },
   {
     "objectID": "presentations/colore.html#color-filter-array-cfa",
     "href": "presentations/colore.html#color-filter-array-cfa",
     "title": "L’immagine fotografica",
     "section": "Color Filter Array (CFA)",
-    "text": "Color Filter Array (CFA)\n\n\nBayer o X-Trans\n\n\n\n\nCFA Bayer (sx) e X-Trans (dx)"
+    "text": "Color Filter Array (CFA)\n\n\nCFA Bayer o X-Trans?\n\nLa maggior parte delle macchine fotografiche ha sensori con reticolo Bayer\nLe camere Fujifilm (APS-C serie X) hanno il reticolo X-Trans\n\nstesso rapporto tra i tre colori 2:1:1\nmeno sensibilità agli artefatti di tipo aliasing\nnon richiedo il filtro anitaliasing\na pari condizioni danno un’immagine più nitida\na basse risoluzioni possono dare artefatti su superfici particolari (rocce)\n\n\n\n\n\n\nCFA Bayer (sx) e X-Trans (dx)\n\n\n\n\n\n\n\n\nNota\n\n\nEsistono ancche i sensori Foveon (Sigma) che non hanno una CFA, ma tre fotositi uno sopra l’altro."
+  },
+  {
+    "objectID": "presentations/colore.html#filtro-antialiasing",
+    "href": "presentations/colore.html#filtro-antialiasing",
+    "title": "L’immagine fotografica",
+    "section": "Filtro antialiasing",
+    "text": "Filtro antialiasing\n\n\n\nIl sensore campiona l’immagine: un valore per pixel\nUn dettaglio più fine di 2 pixel per ciclo (limite di Nyquist) non può essere registrato correttamente\nPeggio: i campioni coincidono con quelli di una struttura falsa e più grossolana (alias), che compare nell’immagine come moiré (tessuti, griglie, piume, schermi)\nIl moiré non si può togliere in postproduzione: non si sa più quale fosse la struttura vera\nIl filtro antialiasing (optical low-pass filter, OLPF) davanti al sensore sdoppia ogni punto di luce sui pixel vicini: elimina il dettaglio troppo fine prima del campionamento\nIl prezzo è una leggera perdita di nitidezza: per questo molte camere ad alta risoluzione ne fanno a meno, e il reticolo X-Trans lo rende meno necessario"
   },
   {
     "objectID": "presentations/colore.html#interpolazione-o-sviluppo-raw",

@@ -33,7 +33,7 @@
 
 /* other quarto variables */
 :root {
-  --quarto-font-monospace: IBM Plex Mono;
+  --quarto-font-monospace: "Roboto Mono";
 }
 
 /* syntax highlight based on Pandoc's rules */
@@ -233,4 +233,4 @@ code span.wa {
   content: "</";
 }
 
-/*# sourceMappingURL=cb4e05972bdbf88e6f000d226a80f58d.css.map */
+/*# sourceMappingURL=7274cd475276bf0aef8641643fe1240a.css.map */

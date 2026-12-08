@@ -1,27 +1,34 @@
 <!DOCTYPE html>
 <html lang="it"><head>
+<link href="../site_libs/quarto-contrib/quarto-project/witnessjournal/wj-icon.png" rel="icon" type="image/png">
 <script src="../site_libs/clipboard/clipboard.min.js"></script>
 <script src="../site_libs/quarto-html/tabby.min.js"></script>
 <script src="../site_libs/quarto-html/popper.min.js"></script>
 <script src="../site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="../site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="../site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="../site_libs/quarto-html/quarto-syntax-highlighting-587c61ba64f3a5504c4d52d930310e48.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="../site_libs/quarto-html/quarto-syntax-highlighting-63b5708e65d6cd79cd7618c58d0c21e7.css" rel="stylesheet" id="quarto-text-highlighting-styles">
 <link href="../site_libs/quarto-contrib/bootstrap-icons-1.13.1/bootstrap-icons.css" rel="stylesheet"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.8.26">
+  <meta name="generator" content="quarto-1.11.9">
 
   <meta name="author" content="Paolo Bosetti">
   <title>L’immagine fotografica</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="../site_libs/revealjs/dist/reset.css">
   <link rel="stylesheet" href="../site_libs/revealjs/dist/reveal.css">
   <style>
-    code{white-space: pre-wrap;}
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -30,7 +37,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-9436f8cc673f68f5f55fa434ff16588e.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-bd69423b9bea120c8def6b967dd27540.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -136,7 +143,7 @@
 <div class="quarto-title-authors">
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
-Paolo Bosetti 
+Paolo Bosetti
 </div>
         <p class="quarto-title-affiliation">
             Witness Journal
@@ -285,7 +292,7 @@ Paolo Bosetti
 <p><strong>Nota</strong></p>
 </div>
 <div class="callout-content">
-<p>A livello <strong>percettivo umano</strong>, ogni colore è descritto da <strong>tre valori</strong>: due sono troppo pochi, tre sono troppi</p>
+<p>A livello <strong>percettivo umano</strong>, ogni colore è descritto da <strong>tre valori</strong>: due sono troppo pochi, quattro sono troppi</p>
 </div>
 </div>
 </div>
@@ -316,7 +323,7 @@ Paolo Bosetti
 <p><strong>Nota</strong></p>
 </div>
 <div class="callout-content">
-<p>Con l’età, modifiche nel cristallino (cateratta) aumentano la sensibilità all’infrarosso: questo spinge a cercare immagini <strong>più sature</strong></p>
+<p>Con l’età, modifiche nel cristallino (cataratta) aumentano la sensibilità all’infrarosso: questo spinge a cercare immagini <strong>più sature</strong></p>
 </div>
 </div>
 </div>
@@ -362,8 +369,8 @@ Paolo Bosetti
 <ul>
 <li>Nella pittura (e nella stampa) i pigmenti <strong>assorbono</strong> componenti dello spettro:
 <ul>
-<li><strong>nessun pigmento = nero</strong></li>
-<li><strong>tutti i pigmenti = bianco</strong></li>
+<li><strong>nessun pigmento = bianco</strong></li>
+<li><strong>tutti i pigmenti = nero</strong></li>
 </ul></li>
 <li>Si usano tre primari (rosso-giallo-blu RBY, oppure ciano-magenta-giallo CYMK)</li>
 <li>I colori secondari sono quelli opposti ai primari</li>
@@ -427,12 +434,8 @@ Paolo Bosetti
 </ul>
 <p>Per rappresentarli su un <strong>piano 2-D</strong> si può usare la sezione del cubo con <strong>intensità complessiva uniforme e uguale a 1</strong></p>
 </div><div class="column">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/CIE.png" height="500"></p>
-<figcaption>Spazio colore CIE</figcaption>
-</figure>
-</div>
+<iframe src="../images/cie3d.html" title="Spazio CIE XYZ in 3D: cubo, sezione a intensità 1 e campana CIE 1931" width="100%" height="500" style="border:0;display:block" loading="lazy">
+</iframe>
 </div></div>
 </section>
 <section id="gli-spazi-colore-come-sottoinsieme-del-cie" class="slide level2">
@@ -513,7 +516,7 @@ Paolo Bosetti
 <p>Questo avviene soprattutto su dispositivi e software che gestiscono solo sRGB, come browser antiquati o semplificati per dispositivi minimali</p>
 <div class="columns">
 <div class="column">
-<h3 id="adobe-rgb-srgb">Adobe RGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> sRGB</h3>
+<h3 id="adobe-rgb-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c206269206172726f772d7269676874203e7d7d-srgb">Adobe RGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> sRGB</h3>
 <ul>
 <li>Si ha una compressione dello spazio colore</li>
 <li>L’immagine risulta piatta</li>
@@ -521,7 +524,7 @@ Paolo Bosetti
 <li>Si guadagna una dominante magenta</li>
 </ul>
 </div><div class="column">
-<h3 id="srgb-adobe-rgb-o-p3">sRGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> Adobe RGB (o P3)</h3>
+<h3 id="srgb-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c206269206172726f772d7269676874203e7d7d-adobe-rgb-o-p3">sRGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> Adobe RGB (o P3)</h3>
 <ul>
 <li>Si ottiene una immagine con colori generalmente troppo saturi</li>
 <li>Si nota soprattutto nei verdi, che diventano <span class="bgreen">radioattivi</span></li>
@@ -535,19 +538,43 @@ Paolo Bosetti
 <p>Il software/dispositivo legge il profilo colore nell’immagine e riproietta i colori nello spazio più piccolo (gamut ridotto)</p>
 <div class="columns">
 <div class="column">
-<h3 id="adobe-rgb-srgb-1">Adobe RGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> sRGB</h3>
+<h3 id="adobe-rgb-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c206269206172726f772d7269676874203e7d7d-srgb-1">Adobe RGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> sRGB</h3>
 <ul>
 <li>I colori sono corretti</li>
 <li>Si perde però in vivacità percettiva (perché il dispositivo non è in gradi di visualizzare i colori più saturi)</li>
 <li>La differenza si percepisce maggiormente nei verdi</li>
 </ul>
 </div><div class="column">
-<h3 id="srgb-adobe-rgb-o-p3-1">sRGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> Adobe RGB (o P3)</h3>
+<h3 id="srgb-b58fc729-690b-4000-b19f-365a4093b2ff7b7b3c206269206172726f772d7269676874203e7d7d-adobe-rgb-o-p3-1">sRGB <i class="bi-arrow-right " style="" role="img" aria-hidden="true"></i> Adobe RGB (o P3)</h3>
 <ul>
 <li>I colori sono percettivamente identici a quelli visualizzati su un display Adobe RGB</li>
 <li>Tutavia non si sfrutta la capacità di stimolo visivo del display</li>
 </ul>
 </div></div>
+</section>
+<section id="dal-file-al-display-prova-tu" class="slide level2">
+<h2>Dal file al display: prova tu</h2>
+<iframe src="../images/cms.html" title="Simulatore di color management: profilo del file, gamut del display, con e senza conversione" width="100%" height="575" style="border:0;display:block" loading="lazy">
+</iframe>
+<aside class="notes">
+<p>I quattro pulsanti in alto riproducono i quattro casi delle due slide precedenti. A sinistra il diagramma CIE con il gamut del file (tratteggiato) e del display (rosso): ogni freccia va dal colore che il file <em>intende</em> (○) a quello che il display <em>mostra</em> (●). A destra una tavola ColorChecker più sei colori saturi definiti in Adobe RGB: ogni tassello è diviso in atteso (in alto a sinistra) e visualizzato (in basso a destra), con il ΔE*ab (sopra 2–3 la differenza si vede).</p>
+<ul>
+<li><strong>Senza CM</strong> i numeri del file pilotano direttamente i primari del display: tutta la nuvola di punti si sposta. Adobe RGB su display sRGB: le frecce puntano verso l’interno, i colori si spengono (soprattutto i verdi) e virano verso il magenta. sRGB su display Adobe RGB: le frecce puntano verso il verde Adobe, verdi “radioattivi”.</li>
+<li><strong>Con CM</strong> i colori dentro il gamut del display restano fermi (ΔE ≈ 0); si spostano solo quelli fuori. “Taglia” li porta sul bordo (intento colorimetrico relativo); “comprimi” desatura un po’ tutto per farli entrare (intento percettivo): meno errore sui più saturi, un po’ su tutti gli altri.</li>
+<li>Con file sRGB i sei colori saturi sono già tagliati al momento dello scatto: nessuna gestione del colore li recupera. Per questo conviene impostare la camera in Adobe RGB.</li>
+<li>Il proiettore è sRGB: i tasselli a strisce sono colori che questo schermo non può mostrare (su un display P3 la pagina ne mostra di più). Passa con il mouse su un tassello per evidenziarne la freccia.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="in-conclusione" class="slide level2">
 <h2>In conclusione</h2>
@@ -577,6 +604,55 @@ Paolo Bosetti
 <section id="limmagine-digitale" class="title-slide slide level1 center">
 <h1>L’immagine digitale</h1>
 <p>Come si costruisce un’immagine fotografica digitale?</p>
+</section>
+<section id="la-camera" class="slide level2">
+<h2>La camera</h2>
+<iframe src="../images/milc.html" title="Mirrorless smontata sul banco ottico: uno scatto dall'obiettivo al display" width="100%" height="575" style="border:0;display:block" loading="lazy">
+</iframe>
+<aside class="notes">
+<p>Mirrorless smontata su un banco ottico; i moduli sono distanziati, ma i raggi sono tracciati nelle posizioni vere (tiraggio 18 mm, otturatore 6 mm davanti al sensore).</p>
+<ul>
+<li>In live view l’otturatore è <strong>aperto</strong>: la luce arriva sempre al sensore, che alimenta mirino e display (non c’è specchio).</li>
+<li>Allo scatto: il diaframma si chiude al valore impostato; la <em>prima tendina elettronica</em> azzera le righe del sensore, la seconda tendina meccanica la segue a distanza = velocità × tempo → la <strong>fessura</strong>.</li>
+<li>Oltre 1/250 s la fessura è più stretta del sensore (24 mm in 3,6 ms): ogni riga è esposta per lo stesso tempo, ma non nello stesso istante.</li>
+<li>Poi lettura riga per riga, elaborazione, anteprima (più chiara o più scura secondo l’EV); infine l’otturatore si riarma e si riapre.</li>
+<li>Clic o spazio: scatta · ←→ tempo · ↑↓ diaframma · D distanza (l’AF sposta il gruppo di fuoco). Il movimento della tendina è rallentato circa 300 volte.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="il-diaframma-e-la-qualità-dellimmagine" class="slide level2">
+<h2>Il diaframma e la qualità dell’immagine</h2>
+<iframe src="../images/aperture.html" title="Banco di prova: profondità di campo, aberrazioni e diffrazione al variare del diaframma" width="100%" height="575" style="border:0;display:block" loading="lazy">
+</iframe>
+<aside class="notes">
+<p>50 mm su pieno formato, pixel da 6 µm (24 Mpx), cerchio di confusione 0,03 mm. Bersagli (stelle di Siemens) a 1; 1,5; 2; 3 e 5 m; a fuoco a 2 m.</p>
+<ul>
+<li><strong>Profondità di campo</strong>: i due fermi sulla guida ne segnano i limiti; i led rossi indicano i bersagli che ci stanno dentro. Chiudendo il diaframma il cono di luce si stringe e il cerchio di sfocatura cala in proporzione (∝ 1/N): da 1,94–2,07 m a f/1,4 fino a 1,32–4,1 m a f/22. La PdC è asimmetrica: si estende più dietro che davanti al punto di fuoco.</li>
+<li><strong>Nitidezza nel piano a fuoco</strong> (ritaglio al 100% sul monitor, 7×7 pixel, e comparatore): a tutta apertura dominano le aberrazioni (curva grigia, illustrativa, cala come 1/N²); chiudendo cresce il disco di Airy, 2,44·λ·N (curva rossa tratteggiata, anello rosso): 7,5 µm a f/5,6, 30 µm a f/22, cioè 5 pixel.</li>
+<li>La macchia totale (curva bianca, scala logaritmica) ha un minimo, il <em>punto dolce</em>, intorno a f/5,6–f/8: oltre, la <strong>diffrazione</strong> ammorbidisce tutta l’immagine anche se la PdC continua a crescere. Con pixel più piccoli il limite arriva prima.</li>
+<li>Trascina o ←→: diaframma · clic o ↑↓: bersaglio a fuoco (il riquadro verde lo segue).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="comè-fatto-un-sensore-cmos" class="slide level2">
 <h2>Com’è fatto un sensore (CMOS)</h2>
@@ -917,7 +993,7 @@ Paolo Bosetti
 </section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
-<p><img src="https://witnessjournal.com/wp-content/uploads/2018/11/Home-1.png" class="slide-logo"></p>
+<p><img src="../site_libs/quarto-contrib/quarto-project/witnessjournal/wj-icon.png" alt="Witness Journal" class="slide-logo"></p>
 <div class="footer footer-default">
 <p>MADS — <a href="..">https://witnessjournal.github.io/ImmagineDigitale</a></p>
 </div>
@@ -952,7 +1028,7 @@ Paolo Bosetti
 'autoAnimateDuration': 1,
 'autoAnimateUnmatched': true,
 'jumpToSlide': true,
-'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"<i class=\"fas fa-gear\"></i>","content":"<ul class=\"slide-menu-items\">\n<li class=\"slide-tool-item active\" data-item=\"0\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\"><kbd>f</kbd> Fullscreen</a></li>\n<li class=\"slide-tool-item\" data-item=\"1\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\"><kbd>s</kbd> Speaker View</a></li>\n<li class=\"slide-tool-item\" data-item=\"2\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\"><kbd>o</kbd> Slide Overview</a></li>\n<li class=\"slide-tool-item\" data-item=\"3\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\"><kbd>e</kbd> PDF Export Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"4\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\"><kbd>r</kbd> Scroll View Mode</a></li>\n<li class=\"slide-tool-item\" data-item=\"5\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\"><kbd>b</kbd> Toggle Chalkboard</a></li>\n<li class=\"slide-tool-item\" data-item=\"6\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\"><kbd>c</kbd> Toggle Notes Canvas</a></li>\n<li class=\"slide-tool-item\" data-item=\"7\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\"><kbd>d</kbd> Download Drawings</a></li>\n<li class=\"slide-tool-item\" data-item=\"8\"><a href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\"><kbd>?</kbd> Keyboard Help</a></li>\n</ul>"}],"openButton":true},
+'menu': {"side":"left","useTextContentForMissingTitles":true,"markers":false,"loadIcons":false,"custom":[{"title":"Tools","icon":"\u003ci class=\"fas fa-gear\">\u003c/i>","content":"\u003cul class=\"slide-menu-items\">\n\u003cli class=\"slide-tool-item active\" data-item=\"0\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.fullscreen(event)\">\u003ckbd>f\u003c/kbd> Fullscreen\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"1\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.speakerMode(event)\">\u003ckbd>s\u003c/kbd> Speaker View\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"2\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.overview(event)\">\u003ckbd>o\u003c/kbd> Slide Overview\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"3\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.togglePdfExport(event)\">\u003ckbd>e\u003c/kbd> PDF Export Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"4\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleScrollView(event)\">\u003ckbd>r\u003c/kbd> Scroll View Mode\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"5\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleChalkboard(event)\">\u003ckbd>b\u003c/kbd> Toggle Chalkboard\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"6\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.toggleNotesCanvas(event)\">\u003ckbd>c\u003c/kbd> Toggle Notes Canvas\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"7\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.downloadDrawings(event)\">\u003ckbd>d\u003c/kbd> Download Drawings\u003c/a>\u003c/li>\n\u003cli class=\"slide-tool-item\" data-item=\"8\">\u003ca href=\"#\" onclick=\"RevealMenuToolHandlers.keyboardHelp(event)\">\u003ckbd>?\u003c/kbd> Keyboard Help\u003c/a>\u003c/li>\n\u003c/ul>"}],"openButton":true,"openButtonLabel":"Slide menu"},
 'chalkboard': {"buttons":true},
 'smaller': false,
  
@@ -1246,7 +1322,8 @@ Paolo Bosetti
               return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
           }
           // Inspect non-navigation links and adorn them if external
-         var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+          window.quartoDecorateExternalLinks = function (root) {
+         var links = (root || window.document).querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
           for (var i=0; i<links.length; i++) {
             const link = links[i];
             if (!isInternal(link.href)) {
@@ -1255,10 +1332,71 @@ Paolo Bosetti
               if (link.dataset.originalHref !== undefined) {
                 link.href = link.dataset.originalHref;
               }
+              if (!link.classList.contains('no-external-icon')) {
                 // default icon
                 link.classList.add("external");
+              }
             }
           }
+          };
+          window.quartoDecorateExternalLinks(window.document);
+        // Esc closes the popup (WCAG 1.4.13) and focus leaving both trigger and
+        // popup closes it (WCAG 2.4.11); tippy handles neither for interactive popups.
+        const hideOnEscAndFocusOut = {
+          name: 'hideOnEscAndFocusOut',
+          defaultValue: true,
+          fn(instance) {
+            const dismiss = () => {
+              // A show scheduled by the trigger delay would otherwise reopen it
+              instance.clearDelayTimeouts();
+              instance.hide();
+            };
+            const onKeyDown = (event) => {
+              if (event.key !== 'Escape') {
+                return;
+              }
+              // Keep Esc from also reaching page handlers (e.g. reveal.js overview),
+              // except an open reveal.js slide menu, which Esc should close too.
+              // The menu handles keys only when its keyboard option is on.
+              const menuHandlesEsc = window.Reveal?.getPlugin?.('menu')?.isOpen() &&
+                window.Reveal.getConfig().menu?.keyboard !== false;
+              if (!menuHandlesEsc) {
+                event.stopPropagation();
+              }
+              if (instance.popper.contains(window.document.activeElement)) {
+                // Disabled while refocusing so the focus trigger does not reopen it
+                instance.disable();
+                instance.reference.focus();
+                instance.enable();
+              }
+              dismiss();
+            };
+            const onFocusOut = (event) => {
+              const target = event.relatedTarget;
+              if (target && !instance.reference.contains(target) &&
+                  !instance.popper.contains(target)) {
+                dismiss();
+              }
+            };
+            // On the trigger too: a click trigger (code-annotations: select) has no
+            // blur handling. Attached for the instance's lifetime so leaving the
+            // trigger also cancels a show still pending on the trigger delay.
+            instance.reference.addEventListener('focusout', onFocusOut);
+            return {
+              onShow() {
+                window.document.addEventListener('keydown', onKeyDown, true);
+                instance.popper.addEventListener('focusout', onFocusOut);
+              },
+              onHide() {
+                window.document.removeEventListener('keydown', onKeyDown, true);
+                instance.popper.removeEventListener('focusout', onFocusOut);
+              },
+              onDestroy() {
+                instance.reference.removeEventListener('focusout', onFocusOut);
+              },
+            };
+          },
+        };
         function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
           const config = {
             allowHTML: true,
@@ -1272,6 +1410,7 @@ Paolo Bosetti
             interactiveBorder: 10,
             theme: 'light-border',
             placement: 'bottom-start',
+            plugins: [hideOnEscAndFocusOut],
           };
           if (contentFn) {
             config.content = contentFn;
@@ -1318,44 +1457,54 @@ Paolo Bosetti
               const lineIds = lines.map((line) => {
                 return targetCell + "-" + line;
               })
-              let top = null;
-              let height = null;
-              let parent = null;
+              // Each band is positioned against its own containing block, which is
+              // not the offsetParent of the lines, so place it from client rects.
+              const placeBand = (band, firstEl, lastEl, codeBlock) => {
+                const container = band.offsetParent;
+                if (container === null) {
+                  return;
+                }
+                const containerRect = container.getBoundingClientRect();
+                // Reveal.js scales slides with a transform, so convert client
+                // pixels back to the CSS pixels of the container.
+                const scale = containerRect.height / container.offsetHeight || 1;
+                const firstRect = firstEl.getBoundingClientRect();
+                const lastRect = lastEl.getBoundingClientRect();
+                const top = (firstRect.top - containerRect.top) / scale - container.clientTop + container.scrollTop;
+                const height = (lastRect.bottom - firstRect.top) / scale;
+                band.style.top = top - 2 + "px";
+                band.style.height = height + 4 + "px";
+                if (codeBlock) {
+                  // Without the copy button wrapper, the containing block is wider
+                  // than the code block, so span the code block explicitly.
+                  const blockRect = codeBlock.getBoundingClientRect();
+                  band.style.left = (blockRect.left - containerRect.left) / scale - container.clientLeft + container.scrollLeft + "px";
+                  band.style.width = blockRect.width / scale + "px";
+                }
+              };
               if (lineIds.length > 0) {
-                  //compute the position of the single el (top and bottom and make a div)
-                  const el = window.document.getElementById(lineIds[0]);
-                  top = el.offsetTop;
-                  height = el.offsetHeight;
-                  parent = el.parentElement.parentElement;
-                if (lineIds.length > 1) {
-                  const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
-                  const bottom = lastEl.offsetTop + lastEl.offsetHeight;
-                  height = bottom - top;
+                const el = window.document.getElementById(lineIds[0]);
+                const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+                const parent = el.parentElement.parentElement;
+                // cook up a div (if necessary) and position it
+                let div = window.document.getElementById("code-annotation-line-highlight");
+                if (div === null) {
+                  div = window.document.createElement("div");
+                  div.setAttribute("id", "code-annotation-line-highlight");
+                  div.style.position = 'absolute';
+                  parent.appendChild(div);
                 }
-                if (top !== null && height !== null && parent !== null) {
-                  // cook up a div (if necessary) and position it 
-                  let div = window.document.getElementById("code-annotation-line-highlight");
-                  if (div === null) {
-                    div = window.document.createElement("div");
-                    div.setAttribute("id", "code-annotation-line-highlight");
-                    div.style.position = 'absolute';
-                    parent.appendChild(div);
-                  }
-                  div.style.top = top - 2 + "px";
-                  div.style.height = height + 4 + "px";
-                  div.style.left = 0;
-                  let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
-                  if (gutterDiv === null) {
-                    gutterDiv = window.document.createElement("div");
-                    gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
-                    gutterDiv.style.position = 'absolute';
-                    const codeCell = window.document.getElementById(targetCell);
-                    const gutter = codeCell.querySelector('.code-annotation-gutter');
-                    gutter.appendChild(gutterDiv);
-                  }
-                  gutterDiv.style.top = top - 2 + "px";
-                  gutterDiv.style.height = height + 4 + "px";
+                placeBand(div, el, lastEl, parent.closest("div.sourceCode") || parent);
+                let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+                if (gutterDiv === null) {
+                  gutterDiv = window.document.createElement("div");
+                  gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                  gutterDiv.style.position = 'absolute';
+                  const codeCell = window.document.getElementById(targetCell);
+                  const gutter = codeCell.querySelector('.code-annotation-gutter');
+                  gutter.appendChild(gutterDiv);
                 }
+                placeBand(gutterDiv, el, lastEl);
                 selectedAnnoteEl = annoteEl;
               }
             };

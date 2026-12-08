@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Color management: dal file al display</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap">
+<style>
+:root{--ink:#1d1d1f;--mute:#77777c;--line:#c9c9cc;--red:#910900;--bg:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:13px/1.25 "Roboto Condensed",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:auto auto 1fr auto;height:100%;border:1px solid var(--line)}
+.presets{display:flex;gap:6px;padding:8px 10px 0;flex-wrap:wrap}
+.presets button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);background:#fff;border-radius:12px;cursor:pointer;color:var(--ink)}
+.presets button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
+.ctl{display:flex;align-items:center;gap:18px;padding:8px 10px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.group{display:flex;align-items:center;gap:6px}
+.group>span{color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;padding:3px 9px;border:0;border-left:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.seg[aria-disabled=true]{opacity:.35;pointer-events:none}
+.toggle{display:flex;align-items:center;gap:7px;cursor:pointer;user-select:none}
+.toggle input{display:none}
+.sw{width:34px;height:18px;border-radius:9px;background:#d4d4d7;position:relative;transition:background .2s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0005;transition:left .2s}
+.toggle input:checked+.sw{background:var(--red)}
+.toggle input:checked+.sw::after{left:18px}
+main{display:grid;grid-template-columns:1fr 1.18fr;min-height:0}
+.pane{position:relative;min-height:0}
+.pane+.pane{border-left:1px solid var(--line)}
+canvas{display:block;width:100%;height:100%}
+.cap{position:absolute;top:6px;left:10px;font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;pointer-events:none}
+.legend{position:absolute;right:10px;top:6px;font-size:11px;color:var(--mute);text-align:right;pointer-events:none;line-height:1.45}
+.legend i{display:inline-block;width:22px;height:0;vertical-align:middle;margin-right:4px;border-top:1.5px solid var(--ink)}
+.legend i.file{border-top-style:dashed}
+.legend i.disp{border-top-color:var(--red);border-top-width:2px}
+.read{display:flex;justify-content:space-between;gap:12px;padding:6px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.read b{color:var(--ink)}
+.read [data-warn]{color:var(--red)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="presets" id="presets">
+    <button data-p="0">Adobe RGB → display sRGB, senza CM</button>
+    <button data-p="1">sRGB → display Adobe RGB, senza CM</button>
+    <button data-p="2">Adobe RGB → display sRGB, con CM</button>
+    <button data-p="3">sRGB → display Adobe RGB, con CM</button>
+  </div>
+  <div class="ctl">
+    <div class="group"><span>File</span><div class="seg" data-k="file"><button data-v="srgb">sRGB</button><button data-v="adobe">Adobe RGB</button></div></div>
+    <div class="group"><span>Display</span><div class="seg" data-k="disp"><button data-v="srgb">sRGB</button><button data-v="adobe">Adobe RGB</button><button data-v="p3">P3</button></div></div>
+    <label class="toggle"><input type="checkbox" id="cm"><span class="sw"></span>Color management</label>
+    <div class="group"><span>Fuori gamut</span><div class="seg" data-k="intent" id="intent"><button data-v="clip">taglia</button><button data-v="compress">comprimi</button></div></div>
+  </div>
+  <main>
+    <div class="pane" id="pd"><canvas id="cd"></canvas><div class="cap">Cromaticità CIE 1931</div>
+      <div class="legend"><i class="file"></i>gamut del file<br><i class="disp"></i>gamut del display<br>○ → ● atteso → visualizzato</div></div>
+    <div class="pane" id="pc"><canvas id="cc"></canvas><div class="cap">Tavola colori: ◤ atteso · ◢ visualizzato</div></div>
+  </main>
+  <div class="read"><span id="r1"></span><span id="r2"></span></div>
+</div>
+<script>
+// ---------- colorimetria ----------
+const W65 = [0.3127, 0.3290];
+const SPACES = {
+  srgb: { name: "sRGB", prim: [[0.64, 0.33], [0.30, 0.60], [0.15, 0.06]], trc: "srgb" },
+  adobe: { name: "Adobe RGB", prim: [[0.64, 0.33], [0.21, 0.71], [0.15, 0.06]], trc: 563 / 256 },
+  p3: { name: "P3", prim: [[0.680, 0.320], [0.265, 0.690], [0.150, 0.060]], trc: "srgb" },
+};
+const xyzOf = ([x, y]) => [x / y, 1, (1 - x - y) / y];
+const inv3 = (m) => {
+  const [a, b, c] = m[0], [d, e, f] = m[1], [g, h, i] = m[2];
+  const A = e * i - f * h, B = -(d * i - f * g), C = d * h - e * g, det = a * A + b * B + c * C;
+  return [[A, -(b * i - c * h), b * f - c * e], [B, a * i - c * g, -(a * f - c * d)], [C, -(a * h - b * g), a * e - b * d]].map((r) => r.map((v) => v / det));
+};
+const mul = (m, v) => m.map((r) => r[0] * v[0] + r[1] * v[1] + r[2] * v[2]);
+for (const s of Object.values(SPACES)) {
+  const P = [0, 1, 2].map((r) => s.prim.map((p) => xyzOf(p)[r]));      // colonne = primari
+  const S = mul(inv3(P), xyzOf(W65));
+  s.toXYZ = P.map((r) => r.map((v, j) => v * S[j]));
+  s.fromXYZ = inv3(s.toXYZ);
+  s.dec = s.trc === "srgb" ? (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4) : (c) => Math.sign(c) * Math.abs(c) ** s.trc;
+  s.enc = s.trc === "srgb" ? (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055) : (c) => Math.sign(c) * Math.abs(c) ** (1 / s.trc);
+}
+const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const lab = (X) => {
+  const n = xyzOf(W65), f = (t) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116);
+  const [fx, fy, fz] = X.map((v, i) => f(v / n[i]));
+  return [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+};
+const dE = (a, b) => { const p = lab(a), q = lab(b); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
+const xyOf = (X) => { const s = X[0] + X[1] + X[2]; return s > 1e-6 ? [X[0] / s, X[1] / s] : W65; };
+
+// ---------- lo schermo su cui gira la pagina ----------
+const WIDE = matchMedia("(color-gamut: p3)").matches;
+const VIEW = WIDE ? SPACES.p3 : SPACES.srgb;
+const ctxOpt = WIDE ? { colorSpace: "display-p3" } : {};
+const inView = (X) => mul(VIEW.fromXYZ, X).every((v) => v > -0.004 && v < 1.004);
+const css = (X, a = 1) => {
+  const e = mul(VIEW.fromXYZ, X).map((v) => VIEW.enc(clamp01(v)));
+  return WIDE ? `color(display-p3 ${e.map((v) => v.toFixed(4)).join(" ")} / ${a})` : `rgba(${e.map((v) => Math.round(v * 255)).join(",")},${a})`;
+};
+
+// ---------- tavola: ColorChecker (sRGB 8 bit) + sei colori saturi (Adobe RGB) ----------
+const CC = [["pelle scura", 115, 82, 68], ["pelle chiara", 194, 150, 130], ["cielo", 98, 122, 157], ["fogliame", 87, 108, 67], ["fiore blu", 133, 128, 177], ["verde-azzurro", 103, 189, 170],
+  ["arancio", 214, 126, 44], ["blu porpora", 80, 91, 166], ["rosso moderato", 193, 90, 99], ["porpora", 94, 60, 108], ["giallo-verde", 157, 188, 64], ["giallo arancio", 224, 163, 46],
+  ["blu", 56, 61, 150], ["verde", 70, 148, 73], ["rosso", 175, 54, 60], ["giallo", 231, 199, 31], ["magenta", 187, 86, 149], ["ciano", 8, 133, 161],
+  ["bianco", 243, 243, 242], ["grigio 8", 200, 200, 200], ["grigio 6,5", 160, 160, 160], ["grigio 5", 122, 122, 121], ["grigio 3,5", 85, 85, 85], ["nero", 52, 52, 52]];
+const SAT = [["verde prato", 0.15, 0.82, 0.15], ["smeraldo", 0.0, 0.66, 0.45], ["turchese", 0.0, 0.70, 0.80], ["giallo-verde acceso", 0.55, 0.92, 0.05], ["rosso acceso", 0.92, 0.06, 0.08], ["blu cielo saturo", 0.08, 0.45, 0.92]];
+const fromRGB = (sp, rgb) => mul(sp.toXYZ, rgb.map(sp.dec));
+const PATCHES = [
+  ...CC.map(([n, r, g, b]) => ({ name: n, scene: fromRGB(SPACES.srgb, [r / 255, g / 255, b / 255]) })),
+  ...SAT.map(([n, r, g, b]) => ({ name: n, scene: fromRGB(SPACES.adobe, [r, g, b]) })),
+];
+
+// ---------- la catena: scena → file → display ----------
+const S = { file: "adobe", disp: "srgb", cm: false, intent: "clip", hover: -1 };
+function pipeline() {
+  const F = SPACES[S.file], D = SPACES[S.disp];
+  const rows = PATCHES.map((p) => {
+    const lin = mul(F.fromXYZ, p.scene);
+    const cut = lin.some((v) => v < -0.004 || v > 1.004);              // già tagliato nel file
+    const code = lin.map((v) => F.enc(clamp01(v)));                     // i numeri scritti nel file
+    const ref = mul(F.toXYZ, code.map(F.dec));                          // il colore che il file intende
+    return { p, cut, code, ref };
+  });
+  let k = 1;
+  if (S.cm && S.intent === "compress") {
+    for (const r of rows) {
+      const d = mul(D.fromXYZ, r.ref), g = r.ref[1];
+      for (const c of d) { if (c < -1e-4) k = Math.min(k, g / (g - c)); else if (c > 1 + 1e-4) k = Math.min(k, (1 - g) / (c - g)); }
+    }
+    if (k < 1) k = Math.max(0.3, k * 0.995);
+  }
+  for (const r of rows) {
+    let drive;
+    if (!S.cm) drive = r.code.map(D.dec);                                // i numeri vanno dritti al display
+    else {
+      const d = mul(D.fromXYZ, r.ref), g = r.ref[1];
+      drive = S.intent === "compress" ? d.map((c) => g + k * (c - g)) : d;
+      r.outD = d.some((v) => v < -0.004 || v > 1.004);
+      drive = drive.map(clamp01);
+    }
+    r.shown = mul(D.toXYZ, drive);
+    r.dE = dE(r.ref, r.shown);
+  }
+  return { rows, k };
+}
+
+// ---------- disegno ----------
+const cd = document.getElementById("cd"), cc = document.getElementById("cc");
+let gd = cd.getContext("2d", ctxOpt), gc = cc.getContext("2d", ctxOpt);
+const LOCUS = [[.1741,.0050],[.1740,.0050],[.1738,.0049],[.1736,.0049],[.1733,.0048],[.1730,.0048],[.1726,.0048],[.1721,.0048],[.1714,.0051],[.1703,.0058],[.1689,.0069],[.1669,.0086],[.1644,.0109],[.1611,.0138],[.1566,.0177],[.1510,.0227],[.1440,.0297],[.1355,.0399],[.1241,.0578],[.1096,.0868],[.0913,.1327],[.0687,.2007],[.0454,.2950],[.0235,.4127],[.0082,.5384],[.0039,.6548],[.0139,.7502],[.0389,.8120],[.0743,.8338],[.1142,.8262],[.1547,.8059],[.1929,.7816],[.2296,.7543],[.2658,.7243],[.3016,.6923],[.3373,.6589],[.3731,.6245],[.4087,.5896],[.4441,.5547],[.4788,.5202],[.5125,.4866],[.5448,.4544],[.5752,.4242],[.6029,.3965],[.6270,.3725],[.6482,.3514],[.6658,.3340],[.6801,.3197],[.6915,.3083],[.7006,.2993],[.7079,.2920],[.7140,.2859],[.7190,.2809],[.7230,.2770],[.7260,.2740],[.7283,.2717],[.7300,.2700],[.7311,.2689],[.7320,.2680],[.7327,.2673],[.7334,.2666],[.7340,.2660],[.7344,.2656],[.7346,.2654],[.7347,.2653]];
+const bellXYZ = ([x, y]) => { const X = [x, y, 1 - x - y], l = mul(VIEW.fromXYZ, X).map((v) => Math.max(0, v)), m = Math.max(...l) || 1; return mul(VIEW.toXYZ, l.map((v) => v / m)); };
+let anim = null, shownXY = null, shownX = null;
+
+function size(cv) {
+  const r = cv.parentElement.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const g = cv.getContext("2d", ctxOpt); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, w: r.width, h: r.height };
+}
+let D1, D2;
+function resize() { D1 = size(cd); D2 = size(cc); draw(); }
+
+function drawDiagram(st, rows) {
+  const { g, w, h } = D1;
+  g.clearRect(0, 0, w, h);
+  const pad = 24, top = 26, sc = Math.min((w - pad * 2) / 0.8, (h - top - pad) / 0.9);
+  const ox = (w - 0.8 * sc) / 2, oy = top + 0.9 * sc;
+  const P = ([x, y]) => [ox + x * sc, oy - y * sc];
+  // assi
+  g.strokeStyle = "#d6d6d9"; g.lineWidth = 1; g.font = '400 10px "Roboto Condensed",sans-serif'; g.fillStyle = "#99999e";
+  for (let v = 0; v <= 0.8001; v += 0.1) { const [a, b] = P([v, 0]); g.beginPath(); g.moveTo(a, b); g.lineTo(a, b + 4); g.stroke(); g.textAlign = "center"; g.textBaseline = "top"; g.fillText(v.toFixed(1), a, b + 5); }
+  for (let v = 0; v <= 0.9001; v += 0.1) { const [a, b] = P([0, v]); g.beginPath(); g.moveTo(a - 4, b); g.lineTo(a, b); g.stroke(); g.textAlign = "right"; g.textBaseline = "middle"; if (v > 0) g.fillText(v.toFixed(1), a - 6, b); }
+  // campana a ventaglio dal bianco
+  const RINGS = 8, B = [...LOCUS, ...[1, 2, 3, 4, 5, 6, 7, 8].map((k) => { const a = LOCUS.at(-1), b = LOCUS[0], t = k / 9; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; })];
+  for (let i = 0; i < B.length; i++) {
+    const p = B[i], q = B[(i + 1) % B.length], at = (b, t) => [W65[0] + (b[0] - W65[0]) * t, W65[1] + (b[1] - W65[1]) * t];
+    for (let j = 0; j < RINGS; j++) {
+      const t0 = j / RINGS, t1 = (j + 1) / RINGS, quad = [at(p, t0), at(q, t0), at(q, t1), at(p, t1)].map(P);
+      const c = at([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], (t0 + t1) / 2), col = css(bellXYZ(c));
+      g.beginPath(); quad.forEach((v, n) => (n ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]))); g.closePath();
+      g.fillStyle = col; g.fill(); g.strokeStyle = col; g.lineWidth = 0.6; g.stroke();
+    }
+  }
+  g.fillStyle = "rgba(255,255,255,.45)"; g.beginPath(); B.map(P).forEach((v, n) => (n ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]))); g.closePath(); g.fill();
+  g.strokeStyle = "#1d1d1f"; g.lineWidth = 1; g.stroke();
+  // gamut di file e display
+  const tri = (sp, color, dash, lw) => { g.beginPath(); sp.prim.map(P).forEach((v, n) => (n ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]))); g.closePath(); g.setLineDash(dash); g.strokeStyle = color; g.lineWidth = lw; g.stroke(); g.setLineDash([]); };
+  tri(SPACES[S.disp], "#910900", [], 2.2);
+  tri(SPACES[S.file], "#1d1d1f", [5, 3], 1.4);
+  const wp = P(W65); g.fillStyle = "#1d1d1f"; g.beginPath(); g.arc(wp[0], wp[1], 2.2, 0, 7); g.fill();
+  g.textAlign = "left"; g.textBaseline = "middle"; g.font = '400 10px "Roboto Condensed",sans-serif'; g.fillText("D65", wp[0] + 5, wp[1] + 7);
+  // atteso → visualizzato
+  const order = rows.map((r, i) => i).filter((i) => i !== S.hover);
+  if (S.hover >= 0) order.push(S.hover);
+  for (const i of order) {
+    const r = rows[i], a = P(xyOf(r.ref)), b = P(st.xy[i]), hot = i === S.hover, dim = S.hover >= 0 && !hot;
+    if (r.ref[1] < 0.02) continue;                                     // il nero non ha cromaticità affidabile
+    g.globalAlpha = dim ? 0.25 : 1;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (L > 3) {
+      g.strokeStyle = "#1d1d1f"; g.lineWidth = hot ? 1.6 : 1; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
+      const ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, hx = b[0] - ux * 5.5, hy = b[1] - uy * 5.5;
+      g.fillStyle = "#1d1d1f"; g.beginPath(); g.moveTo(hx - ux * 6 - uy * 3.5, hy - uy * 6 + ux * 3.5); g.lineTo(hx, hy); g.lineTo(hx - ux * 6 + uy * 3.5, hy - uy * 6 - ux * 3.5); g.closePath(); g.fill();
+    }
+    g.beginPath(); g.arc(a[0], a[1], hot ? 5 : 3.6, 0, 7); g.fillStyle = "#fff"; g.fill(); g.strokeStyle = "#1d1d1f"; g.lineWidth = 1; g.stroke();
+    g.beginPath(); g.arc(b[0], b[1], hot ? 6.5 : 5, 0, 7); g.fillStyle = css(st.X[i]); g.fill(); g.strokeStyle = "#1d1d1f"; g.lineWidth = 1.2; g.stroke();
+    g.globalAlpha = 1;
+  }
+}
+
+let cells = [];
+function stripes(g, x, y, w, h, tri) {
+  g.save(); g.beginPath(); tri.forEach((v, n) => (n ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]))); g.closePath(); g.clip();
+  g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2.5;
+  for (let s = -h; s < w; s += 7) { g.beginPath(); g.moveTo(x + s, y + h); g.lineTo(x + s + h, y); g.stroke(); }
+  g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 0.6;
+  for (let s = -h; s < w; s += 7) { g.beginPath(); g.moveTo(x + s + 1.6, y + h); g.lineTo(x + s + h + 1.6, y); g.stroke(); }
+  g.restore();
+}
+function drawChart(st, rows) {
+  const { g, w, h } = D2;
+  g.clearRect(0, 0, w, h);
+  const top = 28, gap = 6, sep = 16, cols = 6;
+  const cs = Math.min((w - 20 - gap * (cols - 1)) / cols, (h - top - 26 - sep - gap * 4) / 5);
+  const x0 = (w - (cs * cols + gap * (cols - 1))) / 2;
+  cells = [];
+  rows.forEach((r, i) => {
+    const row = Math.floor(i / cols), col = i % cols;
+    const x = x0 + col * (cs + gap), y = top + row * (cs + gap) + (row >= 4 ? sep : 0);
+    cells.push([x, y, cs]);
+    const A = [[x, y], [x + cs, y], [x, y + cs]], Bt = [[x + cs, y], [x + cs, y + cs], [x, y + cs]];
+    const fill = (t, X) => { g.beginPath(); t.forEach((v, n) => (n ? g.lineTo(v[0], v[1]) : g.moveTo(v[0], v[1]))); g.closePath(); g.fillStyle = css(X); g.fill(); };
+    fill(A, r.ref); fill(Bt, st.X[i]);
+    if (!inView(r.ref)) stripes(g, x, y, cs, cs, A);
+    if (!inView(st.X[i])) stripes(g, x, y, cs, cs, Bt);
+    g.strokeStyle = i === S.hover ? "#910900" : "#1d1d1f"; g.lineWidth = i === S.hover ? 2.4 : 1; g.strokeRect(x + 0.5, y + 0.5, cs - 1, cs - 1);
+    g.strokeStyle = "rgba(0,0,0,.25)"; g.lineWidth = 0.6; g.beginPath(); g.moveTo(x + cs, y); g.lineTo(x, y + cs); g.stroke();
+    if (r.dE >= 1) {
+      g.font = '700 11px "Roboto Condensed",sans-serif'; g.textAlign = "right"; g.textBaseline = "bottom";
+      const t = r.dE < 10 ? r.dE.toFixed(1).replace(".", ",") : Math.round(r.dE) + "";
+      g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.8)"; g.strokeText(t, x + cs - 4, y + cs - 3); g.fillStyle = "#1d1d1f"; g.fillText(t, x + cs - 4, y + cs - 3);
+    }
+  });
+  g.font = '400 11px "Roboto Condensed",sans-serif'; g.fillStyle = "#77777c"; g.textAlign = "left"; g.textBaseline = "bottom";
+  const ys = cells[24][1];
+  g.fillText("colori saturi (definiti in Adobe RGB)", x0, ys - 3);
+  g.textAlign = "right"; g.textBaseline = "top";
+  g.fillText("numero = ΔE*ab (≥ 2–3 si nota)", x0 + cs * cols + gap * (cols - 1), ys + cs + 4);
+}
+
+const fmt = (v, d = 1) => v.toFixed(d).replace(".", ",");
+let state = null;
+function draw() {
+  if (!D1 || !state) return;
+  drawDiagram(state.st, state.rows);
+  drawChart(state.st, state.rows);
+}
+function update(animate = true) {
+  const { rows, k } = pipeline();
+  const target = { xy: rows.map((r) => xyOf(r.shown)), X: rows.map((r) => r.shown) };
+  const from = state ? state.st : target;
+  const t0 = performance.now(), still = matchMedia("(prefers-reduced-motion: reduce)").matches || !animate;
+  cancelAnimationFrame(anim);
+  const step = (now) => {
+    const t = still ? 1 : Math.min(1, (now - t0) / 450), e = 1 - (1 - t) ** 3;
+    const lerp = (a, b) => a.map((v, i) => v + (b[i] - v) * e);
+    state = { rows, st: { xy: target.xy.map((v, i) => lerp(from.xy[i], v)), X: target.X.map((v, i) => lerp(from.X[i], v)) } };
+    draw();
+    if (t < 1) anim = requestAnimationFrame(step);
+  };
+  anim = requestAnimationFrame(step);
+  // lettura
+  const mean = rows.reduce((s, r) => s + r.dE, 0) / rows.length, worst = rows.reduce((a, b) => (b.dE > a.dE ? b : a));
+  const cut = rows.filter((r) => r.cut).length, outD = rows.filter((r) => r.outD).length;
+  const what = S.cm ? (S.intent === "compress" ? `CM: tutto desaturato del ${Math.round((1 - k) * 100)}% per far entrare i più saturi` : `CM: ${outD} colori fuori dal display, tagliati sul bordo`) : `senza CM: i numeri del file pilotano i primari ${SPACES[S.disp].name} come fossero suoi`;
+  document.getElementById("r1").innerHTML = `ΔE medio <b>${fmt(mean)}</b> · massimo <b>${fmt(worst.dE)}</b> (${worst.p.name}) · ${what}`;
+  document.getElementById("r2").innerHTML = (cut ? `<span data-warn>${cut} colori già tagliati nel file ${SPACES[S.file].name}</span> · ` : "") + `schermo: ${VIEW.name}${WIDE ? "" : " (strisce = non riproducibile qui)"}`;
+}
+
+// ---------- controlli ----------
+const PRESETS = [{ file: "adobe", disp: "srgb", cm: false }, { file: "srgb", disp: "adobe", cm: false }, { file: "adobe", disp: "srgb", cm: true, intent: "clip" }, { file: "srgb", disp: "adobe", cm: true, intent: "clip" }];
+function sync() {
+  document.querySelectorAll(".seg").forEach((sg) => sg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", S[sg.dataset.k] === b.dataset.v)));
+  document.getElementById("cm").checked = S.cm;
+  document.getElementById("intent").setAttribute("aria-disabled", !S.cm);
+  document.querySelectorAll("#presets button").forEach((b) => { const p = PRESETS[+b.dataset.p]; b.setAttribute("aria-pressed", p.file === S.file && p.disp === S.disp && p.cm === S.cm && (!p.cm || p.intent === S.intent)); });
+}
+document.querySelectorAll(".seg").forEach((sg) => sg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S[sg.dataset.k] = b.dataset.v; sync(); update(); }));
+document.getElementById("cm").addEventListener("change", (e) => { S.cm = e.target.checked; sync(); update(); });
+document.getElementById("presets").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; Object.assign(S, PRESETS[+b.dataset.p]); sync(); update(); });
+const pick = (e) => {
+  const r = cc.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  const i = cells.findIndex(([cx, cy, s]) => x >= cx && x <= cx + s && y >= cy && y <= cy + s);
+  if (i !== S.hover) {
+    S.hover = i; draw();
+    const r1 = document.getElementById("r1");
+    if (i >= 0) { const row = state.rows[i]; r1.dataset.keep = r1.innerHTML; r1.innerHTML = `<b>${row.p.name}</b> · ΔE ${fmt(row.dE)} · x,y atteso ${xyOf(row.ref).map((v) => fmt(v, 3)).join(" ")} → visualizzato ${xyOf(row.shown).map((v) => fmt(v, 3)).join(" ")}`; }
+    else if (r1.dataset.keep) r1.innerHTML = r1.dataset.keep;
+  }
+};
+cc.addEventListener("pointermove", pick);
+cc.addEventListener("pointerleave", () => { S.hover = 0; pick({ clientX: -1e4, clientY: -1e4 }); });
+new ResizeObserver(resize).observe(document.querySelector("main"));
+sync(); update(false);
+document.fonts?.ready.then(draw);
+</script>
+</body>
+</html>

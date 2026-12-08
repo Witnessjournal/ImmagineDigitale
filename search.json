@@ -32,14 +32,14 @@
     "href": "presentations/colore.html#il-colore-una-costruzione-percettiva-2",
     "title": "L’immagine fotografica",
     "section": "Il colore: una costruzione percettiva",
-    "text": "Il colore: una costruzione percettiva\n\n\n\nLa luce è raramente monocromatica\nPiù spesso è una combinazione, uno spettro continuo di lunghezze d’onda\nL’occhio umano non misura lo spettro, ma lo percepisce mediante cellule sensibili\nLa retina contiene:\n\nbastoncelli, sensibili all’intensità in luce scarsa\ntre tipi di coni sensibili all’intensità in luce intensa su tre diverse lunghezze d’onda (S, M, L)\n\n\n\n\n\n\n\n\nNota\n\n\nA livello percettivo umano, ogni colore è descritto da tre valori: due sono troppo pochi, tre sono troppi\n\n\n\n\n\n\n\nFotorecettori (Cleveland Clinic 2024)"
+    "text": "Il colore: una costruzione percettiva\n\n\n\nLa luce è raramente monocromatica\nPiù spesso è una combinazione, uno spettro continuo di lunghezze d’onda\nL’occhio umano non misura lo spettro, ma lo percepisce mediante cellule sensibili\nLa retina contiene:\n\nbastoncelli, sensibili all’intensità in luce scarsa\ntre tipi di coni sensibili all’intensità in luce intensa su tre diverse lunghezze d’onda (S, M, L)\n\n\n\n\n\n\n\n\nNota\n\n\nA livello percettivo umano, ogni colore è descritto da tre valori: due sono troppo pochi, quattro sono troppi\n\n\n\n\n\n\n\nFotorecettori (Cleveland Clinic 2024)"
   },
   {
     "objectID": "presentations/colore.html#il-colore-una-costruzione-percettiva-3",
     "href": "presentations/colore.html#il-colore-una-costruzione-percettiva-3",
     "title": "L’immagine fotografica",
     "section": "Il colore: una costruzione percettiva",
-    "text": "Il colore: una costruzione percettiva\n\n\n\nLa maggior parte dei mammiferi ha solo i coni M e S\nI primati hanno sviluppato i coni L circa 40 mila anni fa\nL’assenza di coni L è un carattere recessivo: cecità al colore\n\n\n\n\n\n\n\nNota\n\n\nCon l’età, modifiche nel cristallino (cateratta) aumentano la sensibilità all’infrarosso: questo spinge a cercare immagini più sature\n\n\n\n\n\n\n\nFotorecettori (Cleveland Clinic 2024)"
+    "text": "Il colore: una costruzione percettiva\n\n\n\nLa maggior parte dei mammiferi ha solo i coni M e S\nI primati hanno sviluppato i coni L circa 40 mila anni fa\nL’assenza di coni L è un carattere recessivo: cecità al colore\n\n\n\n\n\n\n\nNota\n\n\nCon l’età, modifiche nel cristallino (cataratta) aumentano la sensibilità all’infrarosso: questo spinge a cercare immagini più sature\n\n\n\n\n\n\n\nFotorecettori (Cleveland Clinic 2024)"
   },
   {
     "objectID": "presentations/colore.html#perché-bastano-tre-componenti",
@@ -53,7 +53,7 @@
     "href": "presentations/colore.html#il-colore-come-sottrazione-di-componenti",
     "title": "L’immagine fotografica",
     "section": "Il colore come sottrazione di componenti",
-    "text": "Il colore come sottrazione di componenti\n\n\n\nNella pittura (e nella stampa) i pigmenti assorbono componenti dello spettro:\n\nnessun pigmento = nero\ntutti i pigmenti = bianco\n\nSi usano tre primari (rosso-giallo-blu RBY, oppure ciano-magenta-giallo CYMK)\nI colori secondari sono quelli opposti ai primari\nI colori terziari sono i restanti\nI colori complementari sono quelli opposti\n\n\n\n\n\nRBY"
+    "text": "Il colore come sottrazione di componenti\n\n\n\nNella pittura (e nella stampa) i pigmenti assorbono componenti dello spettro:\n\nnessun pigmento = bianco\ntutti i pigmenti = nero\n\nSi usano tre primari (rosso-giallo-blu RBY, oppure ciano-magenta-giallo CYMK)\nI colori secondari sono quelli opposti ai primari\nI colori terziari sono i restanti\nI colori complementari sono quelli opposti\n\n\n\n\n\nRBY"
   },
   {
     "objectID": "presentations/colore.html#il-colore-come-somma-di-componenti",
@@ -74,7 +74,7 @@
     "href": "presentations/colore.html#lo-spazio-colore-cie",
     "title": "L’immagine fotografica",
     "section": "Lo spazio-colore CIE",
-    "text": "Lo spazio-colore CIE\n\n\nLo spazio colore CIE rappresenta cioè le intensità di tre componenti estreme corrispondenti a:\n\n\\(X\\): rosso-viola ipersaturo, con due lunghezze d’onda a 450 nm e 600 nm\n\\(Y\\): verde ipersaturo, a 520 nm\n\\(Z\\): blu ipersaturo, a 477 nm\n\nPer rappresentarli su un piano 2-D si può usare la sezione del cubo con intensità complessiva uniforme e uguale a 1\n\n\n\n\nSpazio colore CIE"
+    "text": "Lo spazio-colore CIE\n\n\nLo spazio colore CIE rappresenta cioè le intensità di tre componenti estreme corrispondenti a:\n\n\\(X\\): rosso-viola ipersaturo, con due lunghezze d’onda a 450 nm e 600 nm\n\\(Y\\): verde ipersaturo, a 520 nm\n\\(Z\\): blu ipersaturo, a 477 nm\n\nPer rappresentarli su un piano 2-D si può usare la sezione del cubo con intensità complessiva uniforme e uguale a 1"
   },
   {
     "objectID": "presentations/colore.html#gli-spazi-colore-come-sottoinsieme-del-cie",
@@ -112,6 +112,13 @@
     "text": "Con color-management\nIl software/dispositivo legge il profilo colore nell’immagine e riproietta i colori nello spazio più piccolo (gamut ridotto)\n\n\nAdobe RGB  sRGB\n\nI colori sono corretti\nSi perde però in vivacità percettiva (perché il dispositivo non è in gradi di visualizzare i colori più saturi)\nLa differenza si percepisce maggiormente nei verdi\n\n\nsRGB  Adobe RGB (o P3)\n\nI colori sono percettivamente identici a quelli visualizzati su un display Adobe RGB\nTutavia non si sfrutta la capacità di stimolo visivo del display"
   },
   {
+    "objectID": "presentations/colore.html#dal-file-al-display-prova-tu",
+    "href": "presentations/colore.html#dal-file-al-display-prova-tu",
+    "title": "L’immagine fotografica",
+    "section": "Dal file al display: prova tu",
+    "text": "Dal file al display: prova tu\n\n\n\nI quattro pulsanti in alto riproducono i quattro casi delle due slide precedenti. A sinistra il diagramma CIE con il gamut del file (tratteggiato) e del display (rosso): ogni freccia va dal colore che il file intende (○) a quello che il display mostra (●). A destra una tavola ColorChecker più sei colori saturi definiti in Adobe RGB: ogni tassello è diviso in atteso (in alto a sinistra) e visualizzato (in basso a destra), con il ΔE*ab (sopra 2–3 la differenza si vede).\n\nSenza CM i numeri del file pilotano direttamente i primari del display: tutta la nuvola di punti si sposta. Adobe RGB su display sRGB: le frecce puntano verso l’interno, i colori si spengono (soprattutto i verdi) e virano verso il magenta. sRGB su display Adobe RGB: le frecce puntano verso il verde Adobe, verdi “radioattivi”.\nCon CM i colori dentro il gamut del display restano fermi (ΔE ≈ 0); si spostano solo quelli fuori. “Taglia” li porta sul bordo (intento colorimetrico relativo); “comprimi” desatura un po’ tutto per farli entrare (intento percettivo): meno errore sui più saturi, un po’ su tutti gli altri.\nCon file sRGB i sei colori saturi sono già tagliati al momento dello scatto: nessuna gestione del colore li recupera. Per questo conviene impostare la camera in Adobe RGB.\nIl proiettore è sRGB: i tasselli a strisce sono colori che questo schermo non può mostrare (su un display P3 la pagina ne mostra di più). Passa con il mouse su un tassello per evidenziarne la freccia."
+  },
+  {
     "objectID": "presentations/colore.html#in-conclusione",
     "href": "presentations/colore.html#in-conclusione",
     "title": "L’immagine fotografica",
@@ -124,6 +131,20 @@
     "title": "L’immagine fotografica",
     "section": "Impostare il profilo colore in camera",
     "text": "Impostare il profilo colore in camera\nLa maggior parte delle camere consente di scegliere lo spazio colore (sRGB o Adobe RGB):\n\nSe si scatta in JPG, la scelta cambia la qualità dell’immagine a seconda del dispositivo di destinazione (vedi sopra)\nSe si scatta in RAW, il contenuto dell’immagine non cambia, tuttavia:\n\nil profilo viene salvato nei metadati e usato dal software di sviluppo\nil profilo viene utilizzato per la generazione dell’anteprima JPG\nil profilo viene utilizzato per la visualizzazione dell’istogramma\n\nQuindi, scegliere Adobe RGB in generale dà meno clipping delle saturazioni, ed è più utile per anticipare cosa è possibile ottenere dal RAW"
+  },
+  {
+    "objectID": "presentations/colore.html#la-camera",
+    "href": "presentations/colore.html#la-camera",
+    "title": "L’immagine fotografica",
+    "section": "La camera",
+    "text": "La camera\n\n\n\nMirrorless smontata su un banco ottico; i moduli sono distanziati, ma i raggi sono tracciati nelle posizioni vere (tiraggio 18 mm, otturatore 6 mm davanti al sensore).\n\nIn live view l’otturatore è aperto: la luce arriva sempre al sensore, che alimenta mirino e display (non c’è specchio).\nAllo scatto: il diaframma si chiude al valore impostato; la prima tendina elettronica azzera le righe del sensore, la seconda tendina meccanica la segue a distanza = velocità × tempo → la fessura.\nOltre 1/250 s la fessura è più stretta del sensore (24 mm in 3,6 ms): ogni riga è esposta per lo stesso tempo, ma non nello stesso istante.\nPoi lettura riga per riga, elaborazione, anteprima (più chiara o più scura secondo l’EV); infine l’otturatore si riarma e si riapre.\nClic o spazio: scatta · ←→ tempo · ↑↓ diaframma · D distanza (l’AF sposta il gruppo di fuoco). Il movimento della tendina è rallentato circa 300 volte."
+  },
+  {
+    "objectID": "presentations/colore.html#il-diaframma-e-la-qualità-dellimmagine",
+    "href": "presentations/colore.html#il-diaframma-e-la-qualità-dellimmagine",
+    "title": "L’immagine fotografica",
+    "section": "Il diaframma e la qualità dell’immagine",
+    "text": "Il diaframma e la qualità dell’immagine\n\n\n\n50 mm su pieno formato, pixel da 6 µm (24 Mpx), cerchio di confusione 0,03 mm. Bersagli (stelle di Siemens) a 1; 1,5; 2; 3 e 5 m; a fuoco a 2 m.\n\nProfondità di campo: i due fermi sulla guida ne segnano i limiti; i led rossi indicano i bersagli che ci stanno dentro. Chiudendo il diaframma il cono di luce si stringe e il cerchio di sfocatura cala in proporzione (∝ 1/N): da 1,94–2,07 m a f/1,4 fino a 1,32–4,1 m a f/22. La PdC è asimmetrica: si estende più dietro che davanti al punto di fuoco.\nNitidezza nel piano a fuoco (ritaglio al 100% sul monitor, 7×7 pixel, e comparatore): a tutta apertura dominano le aberrazioni (curva grigia, illustrativa, cala come 1/N²); chiudendo cresce il disco di Airy, 2,44·λ·N (curva rossa tratteggiata, anello rosso): 7,5 µm a f/5,6, 30 µm a f/22, cioè 5 pixel.\nLa macchia totale (curva bianca, scala logaritmica) ha un minimo, il punto dolce, intorno a f/5,6–f/8: oltre, la diffrazione ammorbidisce tutta l’immagine anche se la PdC continua a crescere. Con pixel più piccoli il limite arriva prima.\nTrascina o ←→: diaframma · clic o ↑↓: bersaglio a fuoco (il riquadro verde lo segue)."
   },
   {
     "objectID": "presentations/colore.html#comè-fatto-un-sensore-cmos",

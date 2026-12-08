@@ -1,0 +1,20 @@
+title: Witness Journal
+author: Paolo Bosetti
+version: 1.0.0
+quarto-required: ">=1.8.0"
+contributes:
+  # Colori, font e logo applicati a tutto il progetto
+  metadata:
+    project:
+      brand: brand.yml
+  formats:
+    html:
+      theme: [cosmo, brand, wj-html.scss]
+    revealjs:
+      theme: [default, wj-revealjs.scss]
+      width: 1280
+      height: 720
+      margin: 0.1
+      slide-number: true
+      preview-links: auto
+      link-external-icon: true

@@ -1,0 +1,130 @@
+/*-- scss:defaults --*/
+
+// angoli vivi, come il sito
+$border-radius: 0;
+$border-radius-sm: 0;
+$border-radius-lg: 0;
+
+$link-decoration: none;
+
+$h1-font-size: 2.2rem;
+$h2-font-size: 1.6rem;
+
+/*-- scss:rules --*/
+@import "wj-common";
+
+// I colori $brand-* sono disponibili solo qui (il layer brand segue i defaults)
+a:hover {
+  color: $brand-red-dark;
+}
+
+// --- navbar scura ------------------------------------------------------
+.navbar {
+  --bs-navbar-padding-y: 0;
+  background-color: $brand-dark !important;
+  border-bottom: 3px solid $brand-red;
+
+  .navbar-brand img,
+  .navbar-logo {
+    max-height: 48px;
+    padding: 4px 0;
+  }
+
+  .navbar-title {
+    font-family: $headings-font-family;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .nav-link {
+    font-family: $headings-font-family;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .nav-link:hover,
+  .nav-link.active,
+  .nav-link.show {
+    background: $brand-red;
+    color: #fff !important;
+  }
+}
+
+// --- footer scuro -----------------------------------------------------
+.nav-footer {
+  background-color: $brand-dark;
+  color: rgba(255, 255, 255, 0.8);
+  border-top: 3px solid $brand-red;
+
+  a {
+    color: #fff;
+  }
+}
+
+.dropdown-menu {
+  border-top: 3px solid $brand-red;
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus,
+.dropdown-item.active {
+  background-color: $brand-red;
+  color: #fff;
+}
+
+// --- titoli -----------------------------------------------------------
+#quarto-content h2,
+#quarto-content .h2 {
+  border-bottom: 3px solid $brand-red;
+  padding-bottom: 5px;
+}
+
+h2#toc-title {
+  border-bottom: none;
+}
+
+.quarto-title .title {
+  text-transform: uppercase;
+}
+
+.quarto-title p.subtitle {
+  @extend .wj-label;
+  font-family: $headings-font-family;
+  font-size: 1.1rem;
+}
+
+.quarto-title-meta,
+.quarto-title-meta-author {
+  color: $brand-grey;
+  font-size: 0.85em;
+}
+
+.quarto-title-meta-heading {
+  text-transform: uppercase;
+  font-weight: bold !important;
+}
+
+// --- contenuto --------------------------------------------------------
+#quarto-content main a:not(.nav-link):not(.btn) {
+  text-decoration: underline;
+  text-decoration-color: rgba($brand-red, 0.35);
+  text-underline-offset: 2px;
+
+  &:hover {
+    text-decoration-color: $brand-red;
+  }
+}
+
+code:not(.sourceCode) {
+  color: $brand-dark;
+  background: $brand-light;
+  padding: 0 0.2em;
+}
+
+.callout {
+  border-left-width: 6px !important;
+}

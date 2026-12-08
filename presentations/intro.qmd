@@ -9,7 +9,7 @@ date-format: "DD MMMM YYYY"
 lang: it
 draft: true
 categories: [intro, meeting]
-format: revealjs
+format: witnessjournal-revealjs
 ---
 
 ```{r setup}

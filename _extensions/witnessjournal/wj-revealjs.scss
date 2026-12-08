@@ -1,0 +1,148 @@
+/*-- scss:defaults --*/
+
+$presentation-font-size-root: 30px;
+$presentation-heading-font: "Roboto Condensed", "Roboto", sans-serif;
+$presentation-heading-font-weight: 700;
+$presentation-heading-color: #000000;
+$presentation-heading-text-transform: none;
+$presentation-h1-font-size: 2.2em;
+$presentation-h2-font-size: 1.5em;
+
+$code-block-font-size: 0.75em;
+
+/*-- scss:rules --*/
+.reveal {
+  @import "wj-common";
+
+  .slides a {
+    text-decoration: underline;
+    text-decoration-color: rgba($brand-red, 0.35);
+
+    &:hover {
+      color: $brand-red-dark;
+      text-decoration-color: $brand-red;
+    }
+  }
+
+  // titolo di slide: nero con filetto rosso (come i titoli dei widget del sito)
+  h2 {
+    border-bottom: 3px solid $brand-red;
+    padding-bottom: 0.15em;
+  }
+
+  // slide di sezione: etichetta bianco su rosso
+  h1:not(.title) {
+    display: inline-block;
+    background: $brand-red;
+    color: #fff;
+    padding: 0.05em 0.4em;
+    text-transform: uppercase;
+  }
+
+  // slide del titolo
+  #title-slide {
+    .title {
+      text-transform: uppercase;
+      border-bottom: 6px solid $brand-red;
+      padding-bottom: 0.1em;
+    }
+
+    .subtitle {
+      display: inline-block;
+      background: $brand-red;
+      color: #fff;
+      padding: 0.05em 0.4em;
+      font-family: $presentation-heading-font;
+      font-size: 1.2em;
+    }
+
+    .quarto-title-author-name {
+      font-size: 80%;
+      font-weight: bold;
+    }
+
+    .quarto-title-affiliation,
+    .date {
+      font-style: italic;
+      color: $brand-grey;
+    }
+
+    .date {
+      font-size: 50%;
+    }
+  }
+
+  aside {
+    font-style: italic;
+  }
+
+  code:not(.sourceCode) {
+    color: $brand-dark;
+    background: $brand-light;
+    padding: 0 0.15em;
+  }
+
+  .sourceCode {
+    font-size: 80%;
+  }
+
+  .cell-output-stdout {
+    font-size: 66%;
+  }
+
+  div.callout.callout-style-default {
+    border-right: 1px solid #dee2e6;
+    border-top: 1px solid #dee2e6;
+    border-bottom: 1px solid #dee2e6;
+  }
+}
+
+// striscia scura in basso, come il footer del sito
+.reveal .footer {
+  left: 0;
+  right: 0;
+  bottom: 0 !important;
+  padding: 0.4em 0;
+  background: $brand-dark;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: $presentation-heading-font;
+  letter-spacing: 0.03em;
+
+  a {
+    color: #fff;
+  }
+}
+
+// niente icona "link esterno" su footer e pulsanti della barra
+.reveal .footer a.external::after,
+.reveal .slide-number a::after,
+.reveal a.external[href="#"]::after {
+  display: none;
+}
+
+// icone di menu e lavagna in bianco sulla striscia scura
+.reveal .slide-menu-button,
+.reveal .slide-chalkboard-buttons {
+  filter: brightness(0) invert(1);
+}
+
+.reveal .slide-number {
+  top: auto !important;
+  bottom: 9px !important;
+  right: 56px !important;
+  background: transparent !important;
+  font-family: $presentation-heading-font;
+
+  a {
+    color: #fff !important;
+  }
+}
+
+.reveal .slide-logo {
+  top: auto !important;
+  height: 32px !important;
+  max-height: 32px !important;
+  bottom: 4px !important;
+  right: 12px !important;
+  z-index: 100 !important;
+}

@@ -1,0 +1,58 @@
+# Identità visiva di witnessjournal.com
+meta:
+  name: Witness Journal
+  link: https://witnessjournal.com
+
+color:
+  palette:
+    red: "#910900"     # colore d'accento del sito
+    red-dark: "#5e0600"
+    dark: "#2a2a2a"    # barra di navigazione e footer
+    light: "#f7f7f7"   # sfondo pagina
+    grey: "#979797"    # metadati
+    black: "#000000"
+    white: "#ffffff"
+    math: "#002244"
+    # canali R, G, B (classi .bred, .bgreen, .bblue)
+    channel-red: "#aa0030"
+    channel-green: "#23a13a"
+    channel-blue: "#1585da"
+  foreground: "#222222"
+  background: white
+  primary: red
+  secondary: grey
+  dark: dark
+  light: light
+  danger: red
+
+logo:
+  images:
+    wide:
+      path: wj-logo.png
+      alt: Witness Journal
+    icon:
+      path: wj-icon.png
+      alt: Witness Journal
+  small: icon
+  medium: icon
+  large: wide
+
+typography:
+  fonts:
+    - family: Roboto
+      source: google
+      weight: [300, 400, 700]
+      style: [normal, italic]
+    - family: Roboto Condensed
+      source: google
+      weight: [400, 700]
+    - family: Roboto Mono
+      source: google
+  base: Roboto
+  headings:
+    family: Roboto Condensed
+    weight: 700
+    color: black
+  monospace: Roboto Mono
+  link:
+    color: red

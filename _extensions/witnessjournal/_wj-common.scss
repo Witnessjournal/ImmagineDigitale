@@ -1,0 +1,65 @@
+// Classi di utilità condivise fra sito e slide.
+// I colori $brand-* vengono da brand.yml.
+
+strong {
+  color: $brand-red;
+}
+
+blockquote {
+  border-left: 4px solid $brand-red;
+  font-style: italic;
+}
+
+figcaption {
+  text-align: center;
+  font-style: italic;
+}
+
+.math {
+  color: $brand-math;
+}
+
+// canali di colore
+.bred   { font-weight: bold; color: $brand-channel-red; }
+.bgreen { font-weight: bold; color: $brand-channel-green; }
+.bblue  { font-weight: bold; color: $brand-channel-blue; }
+
+.centered { text-align: center; }
+.ul       { text-decoration: underline; }
+.smaller  { font-size: 75%; }
+.tiny     { font-size: 50%; }
+
+// etichetta bianco su rosso, come "Associazione di Promozione Sociale" nel logo
+.wj-label {
+  display: inline-block;
+  background: $brand-red;
+  color: #fff;
+  padding: 0.1em 0.5em;
+}
+
+.theorem {
+  border: 1px solid $brand-grey;
+  border-left: 6px solid $brand-red;
+  padding: 10px;
+  margin: 43px 0 10px 0;
+
+  .title {
+    font-weight: bold;
+    margin-top: -32px;
+    margin-left: 20px;
+    padding: 0 10px;
+    width: fit-content;
+    background: $brand-red;
+    color: #fff;
+
+    p { margin: 0; }
+  }
+}
+
+.thatsall {
+  margin-top: 75px;
+  line-height: 0;
+  font-style: italic;
+  text-align: right;
+  border-bottom: 1px solid $brand-grey;
+}

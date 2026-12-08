@@ -1,7 +1,7 @@
 ---
 title: Materiale corsi di fotografia digitale e post-produzione
 subtitle: Witness Journal
-format: html
+format: witnessjournal-html
 about:
   template: trestles
   links:

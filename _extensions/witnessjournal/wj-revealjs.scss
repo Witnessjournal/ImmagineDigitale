@@ -116,8 +116,22 @@ $code-block-font-size: 0.75em;
 // niente icona "link esterno" su footer e pulsanti della barra
 .reveal .footer a.external::after,
 .reveal .slide-number a::after,
-.reveal a.external[href="#"]::after {
+.reveal a.external[href="#"]::after,
+.reveal .panel-tabset [role="tab"]::after {
   display: none;
+}
+
+// schede compatte: etichette su una riga, nel colore del testo, attiva in rosso
+.reveal .panel-tabset [role="tab"] {
+  font-size: 0.6em;
+  padding: 0.25em 0.7em;
+  color: $body-color;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.reveal .panel-tabset [role="tab"].active {
+  color: $brand-red;
+  font-weight: 700;
 }
 
 // icone di menu e lavagna in bianco sulla striscia scura

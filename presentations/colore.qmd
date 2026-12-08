@@ -407,11 +407,26 @@ Mirrorless smontata su un banco ottico; i moduli sono distanziati, ma i raggi so
 
 :::columns
 :::column
-Fotositi
+* Un sensore d'immagine è una matrice di elementi sensibili alla luce
+* Ogni elemento è chiamato **fotosito** (*sensel*)
+* Ogni elemento fornisce una carica elettrica proporzionale al conteggio di fotoni che lo colpiscono
+* È utile la **metafora del secchio sotto la pioggia**
+* Ogni fotosito (come un secchio) è caratterizzato da una **capacità massima** (profondità) e da una **sensibilità** (area)
+
+:::callout-note
+### BSI vs. FSI
+Sensori BSI hanno maggiore sensibilità (sezione specifica)
+:::
 :::
 
 :::column
-![Fotosito CMOS](../images/fotosite.png){width=400px fig-align="center"}
+::: {.panel-tabset}
+### Illuminazione frontale (FSI)
+![](../images/photosite-fsi.svg){width=100% fig-alt="Sezione di tre fotositi CMOS a illuminazione frontale: la luce attraversa le interconnessioni metalliche prima di raggiungere il fotodiodo"}
+
+### Retroilluminato (BSI)
+![](../images/photosite-bsi.svg){width=100% fig-alt="Sezione di tre fotositi CMOS retroilluminati: il fotodiodo è subito sotto il filtro, le interconnessioni sono dietro"}
+:::
 :::
 :::
 
@@ -419,11 +434,17 @@ Fotositi
 
 :::columns
 :::column
-Color Filter Array
+Estrarre i colori: *Color Filter Array*
+
+* Un fotosito conta i fotoni **indipendentemente** dalla loro lunghezza d'onda (colore)
+* Per ricostruire il colore si usa il trucco dell'occhio umano:
+  - si usano fotositi che filtrano i tre colori RGB
+  - l'alternanza dei filtri segue uno schema con la metà dei fotositi sensibile al [verde]{.bgreen}, 1/4 al [rosso]{.bred} e 1/4 al [blu]{.bblue}
+  - sono più o meno lo stesso rapporto tra i coni dell'occhio umano
 :::
 
 :::column
-![CFA](../images/cfa.png){width=400px fig-align="center"}
+![](../images/cfa.svg){width=100% fig-alt="Filtri R, G e B sopra tre fotositi: ciascuno lascia passare un solo colore; sotto, le posizioni di ogni colore nel mosaico di Bayer"}
 :::
 :::
 
@@ -432,13 +453,44 @@ Color Filter Array
 
 :::columns
 :::column
-Bayer o X-Trans
+CFA Bayer o X-Trans?
+
+* La maggior parte delle macchine fotografiche ha sensori con reticolo **Bayer**
+* Le camere Fujifilm (APS-C serie X) hanno il reticolo **X-Trans**
+  - stesso rapporto tra i tre colori 2:1:1
+  - meno sensibilità agli artefatti di tipo **aliasing**
+  - non richiedo il **filtro anitaliasing**
+  - a pari condizioni danno un'immagine più nitida
+  - a basse risoluzioni possono dare artefatti su superfici particolari (rocce)
 :::
 
 :::column
 ![CFA Bayer (sx) e X-Trans (dx)](../images/bayer-vs-xtrans.png)
+
+:::callout-note
+Esistono ancche i sensori **Foveon** (Sigma) che non hanno una CFA, ma tre fotositi uno sopra l'altro.
 :::
 :::
+:::
+
+## Filtro *antialiasing*
+
+:::columns
+:::{.column .smaller}
+* Il sensore **campiona** l'immagine: un valore per pixel
+* Un dettaglio più fine di **2 pixel per ciclo** (limite di *Nyquist*) non può essere registrato correttamente
+* Peggio: i campioni coincidono con quelli di una struttura **falsa e più grossolana** (*alias*), che compare nell'immagine come **moiré** (tessuti, griglie, piume, schermi)
+* Il moiré non si può togliere in postproduzione: non si sa più quale fosse la struttura vera
+* Il **filtro antialiasing** (*optical low-pass filter*, OLPF) davanti al sensore sdoppia ogni punto di luce sui pixel vicini: elimina il dettaglio troppo fine **prima** del campionamento
+* Il prezzo è una leggera perdita di **nitidezza**: per questo molte camere ad alta risoluzione ne fanno a meno, e il reticolo X-Trans lo rende meno necessario
+:::
+
+
+:::column
+![](../images/aliasing.svg){width=96% fig-align="center" fig-alt="Aliasing: una struttura più fine di 2 pixel campionata dai pixel produce una struttura falsa più lenta; il filtro antialiasing sdoppia ogni punto su pixel vicini e attenua il moiré su una lastra a zone"}
+:::
+:::
+
 
 
 ## Interpolazione, o "sviluppo RAW"

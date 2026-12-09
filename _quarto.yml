@@ -7,6 +7,7 @@ project:
     - images/cms.html
     - images/dynrange.html
     - images/iso.html
+    - images/wb.html
 
 website:
   description: "Materiale corsi di fotografia digitale e post-produzione"
@@ -40,7 +41,7 @@ format:
     code-line-numbers: true
     code-annotations: below
     chalkboard: true
-    footer: "MADS --- [https://witnessjournal.github.io/ImmagineDigitale](/)"
+    footer: "WJ Trento --- [https://witnessjournal.github.io/ImmagineDigitale](/)"
     fig-width: 5
     fig-height: 4
     fig-dpi: 300

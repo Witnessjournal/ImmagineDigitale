@@ -17,12 +17,6 @@ library(tidyverse)
 library(magick)
 library(zoo)
 
-
-# pixel di un'immagine magick come tabella R, G, B (valori 0-1)
-img_df <- function(img) {
-  a <- as.integer(img[[1]]) / 255 # array [y, x, canale]
-  tibble(R = as.vector(a[,,1]), G = as.vector(a[,,2]), B = as.vector(a[,,3]))
-}
 ```
 
 # Contenuti
@@ -678,319 +672,741 @@ ggplot() +
 
 ## Formati RAW
 
+```{r}
+x0 <- 175; y0 <- 190; n <- 40 # ritaglio n×n sul numero velico
+
+# ritaglio di un array [y, x, canale] come tabella x, y, R, G, B
+crop_t <- function(a) {
+  a <- a[y0 + 1:n - 1, x0 + 1:n - 1, ]
+  tibble(x = as.vector(col(a[,,1])), y = as.vector(row(a[,,1])),
+         R = as.vector(a[,,1]), G = as.vector(a[,,2]), B = as.vector(a[,,3]))
+}
+
+px_plot <- function(df) {
+  ggplot(df, aes(x, y, fill = fill)) +
+    geom_raster() +
+    scale_fill_identity() +
+    scale_y_reverse() +
+    coord_fixed(expand = FALSE) +
+    theme_void()
+}
+
+# mosaico Bayer RGGB: un solo canale per fotosito
+bayer <- crop_t(boats_px) %>%
+  mutate(
+    ch = case_when(
+      y %% 2 == 1 & x %% 2 == 1 ~ "R",
+      y %% 2 == 0 & x %% 2 == 0 ~ "B",
+      TRUE ~ "G"
+    ),
+    v = case_when(ch == "R" ~ R, ch == "G" ~ G, TRUE ~ B)
+  )
+```
+
+:::columns
+:::{.column .smaller}
+Il file RAW contiene i **dati grezzi del sensore**, non un'immagine:
+
+* **un solo numero per fotosito**, a 12–14 bit, proporzionale alla luce raccolta (risposta **lineare**)
+* nessuna interpolazione, bilanciamento del bianco, curva di contrasto o nitidezza: sono solo *istruzioni* nei metadati
+* i **metadati**: camera, obiettivo, esposizione, WB al momento dello scatto, schema della CFA, profilo colore
+* un'**anteprima JPEG** incorporata: è quella che vediamo sul display della camera (e su cui è calcolato l'istogramma!)
+* formati proprietari (CR3, NEF, ARW, RAF, ORF…) e uno aperto: **DNG** (Adobe)
+
+:::callout-note
+Il RAW è in effetti un'immagine **monocromatica**: il colore si ricostruisce in sviluppo, sapendo quale filtro c'era sopra ogni fotosito
+:::
+:::
+
+:::column
+:::panel-tabset
+### Mosaico
+
+```{r}
+bayer %>%
+  mutate(fill = rgb(v * (ch == "R"), v * (ch == "G"), v * (ch == "B"), maxColorValue = 255)) %>%
+  px_plot()
+```
+
+### Nel file
+
+```{r}
+bayer %>% mutate(fill = grey(v / 255)) %>% px_plot()
+```
+
+### Sviluppato
+
+```{r}
+crop_t(boats_px) %>% mutate(fill = rgb(R, G, B, maxColorValue = 255)) %>% px_plot()
+```
+:::
+:::
+:::
+
 
 ## Formati di output: JPG
+
+```{r}
+q <- c(90, 30, 5)
+jpg <- map(q, \(q) image_write(boats, format = "jpeg", quality = q)) # file in memoria
+```
+
+:::columns
+:::{.column .smaller}
+* È un'immagine **già sviluppata**: interpolazione, WB, contrasto, saturazione e nitidezza sono applicati in modo definitivo
+* **8 bit** per canale: 256 livelli, contro i 4096–16384 del RAW
+* Compressione **con perdita** (*lossy*), regolata da un parametro di **qualità**:
+  - separa luminanza e crominanza, e riduce la risoluzione del colore (*chroma subsampling*): l'occhio è più sensibile ai dettagli di luminosità che di colore
+  - divide l'immagine in **blocchi 8×8** e scarta i dettagli più fini
+* Universale e leggero: ideale per la **consegna finale** (web, condivisione)
+
+:::callout-warning
+Ogni nuovo salvataggio JPEG **ricomprime**: la qualità peggiora a ogni passaggio. Si modifica il RAW (o un TIFF), si esporta in JPEG alla fine
+:::
+:::
+
+:::{.column .smaller}
+```{r}
+#| fig-height: 3
+map2(jpg, q, \(b, q)
+  crop_t(as.integer(image_read(b)[[1]])) %>%
+    mutate(lab = sprintf("q = %d (%.0f kB)", q, length(b) / 1024))
+) %>%
+  list_rbind() %>%
+  mutate(lab = fct_inorder(lab), fill = rgb(R, G, B, maxColorValue = 255)) %>%
+  px_plot() +
+  facet_wrap(~lab)
+```
+
+Con qualità bassa compaiono i **blocchi 8×8** e il colore "sbava" oltre i bordi dei numeri
+:::
+:::
 
 
 ## Formati di output: PNG
 
+```{r}
+png_b <- image_write(boats, format = "png")
+
+# errore massimo sui tre canali rispetto all'originale, per pixel
+err_t <- function(b) {
+  a <- as.integer(image_read(b)[[1]])
+  tibble(x = as.vector(col(a[,,1])), y = as.vector(row(a[,,1])),
+         e = as.vector(apply(abs(a - boats_px), 1:2, max)))
+}
+```
+
+:::columns
+:::{.column .smaller}
+* Compressione **senza perdita** (*lossless*): decomprimendo si riottengono **esattamente** gli stessi numeri
+* 8 o **16 bit** per canale
+* Supporta la **trasparenza** (canale *alpha*) e i profili colore ICC
+* Comprime bene grafica, testo e aree uniformi; con le fotografie i file sono molto più grandi di un JPEG
+* Ideale per grafica, schermate, immagini per il web con trasparenza; poco usato nel flusso fotografico
+
+:::callout-note
+A destra: differenza tra l'immagine originale e quella riletta dal file. Il JPEG sbaglia soprattutto sui **bordi** e nelle **texture** (acqua), poco nelle zone uniformi (cielo); il PNG non sbaglia mai
+:::
+:::
+
+:::column
+```{r}
+bind_rows(
+  err_t(jpg[[2]]) %>% mutate(lab = "JPEG q = 30"),
+  err_t(png_b) %>% mutate(lab = "PNG")
+) %>%
+  ggplot(aes(x, y, fill = e)) +
+  geom_raster() +
+  scale_fill_viridis_c(option = "inferno", transform = "sqrt") +
+  scale_y_reverse() +
+  coord_fixed(expand = FALSE) +
+  facet_wrap(~lab) +
+  theme_void() +
+  labs(fill = "Errore")
+```
+:::
+:::
+
 
 ## Formati di output: TIFF
+
+:::columns
+:::{.column .smaller}
+* Formato **contenitore** molto flessibile: senza compressione o con compressione **senza perdita** (LZW, ZIP)
+* 8, **16** o 32 bit (*floating point*) per canale
+* Conserva profili ICC, metadati EXIF, **livelli** e maschere (Photoshop)
+* È lo standard per la **stampa** e per l'**archiviazione** dei master
+* È il formato di scambio tra programmi: *Modifica in Photoshop* da Lightroom crea un TIFF a 16 bit in ProPhoto RGB
+* Il DNG è a sua volta basato sul TIFF
+
+:::callout-tip
+### Quale formato?
+**RAW** per scattare, **TIFF 16 bit** per lavorare e archiviare, **JPEG** per consegnare, **PNG** per la grafica
+:::
+:::
+
+:::{.column .smaller}
+```{r}
+tibble(
+  fmt = c("RAW 14 bit (stima)", "TIFF non compresso", "TIFF LZW", "PNG", "JPEG q = 90", "JPEG q = 30"),
+  bytes = c(
+    W * H * 14 / 8, # un valore a 14 bit per fotosito
+    length(image_write(boats, format = "tiff", compression = "None")),
+    length(image_write(boats, format = "tiff", compression = "LZW")),
+    length(png_b), length(jpg[[1]]), length(jpg[[2]])
+  )
+) %>%
+  mutate(fmt = fct_inorder(fmt)) %>%
+  ggplot(aes(x = bytes / 1024, y = fct_rev(fmt))) +
+  geom_col() +
+  geom_text(aes(label = sprintf("%.0f kB", bytes / 1024)), hjust = -0.1) +
+  scale_x_continuous(expand = expansion(mult = c(0, 0.2))) +
+  labs(x = "Dimensione del file (kB)", y = NULL,
+       title = sprintf("La stessa immagine, %d×%d pixel", W, H))
+```
+
+Il RAW ha un solo valore per fotosito: a parità di pixel pesa meno di un TIFF a 8 bit, ma ha 64 volte più livelli
+:::
+:::
 
 
 
 
 ## Bilanciamento del bianco: idea chiave
 
-::: columns 
-::: {.column width="50%"}
-
-- Il cervello umano compensa automaticamente la temperatura della luce
-- Il sensore **non lo fa**
-- Il bilanciamento del bianco è una **correzione moltiplicativa dei canali**
-
-➡️ Serve a ristabilire una risposta *neutra* ai grigi
-
-::: 
-::: {.column width="50%"}
-
 ```{r}
-# img <- image_read("example.jpg")
-img <- image_read("../images/boats.png")
+# codifica sRGB: valori 0-1 nel file <-> luce lineare
+dec <- function(v) ifelse(v <= 0.04045, v / 12.92, ((v + 0.055) / 1.055)^2.4)
+enc <- function(v) {
+  v <- pmin(pmax(v, 0), 1) # array come primo argomento: conserva le dimensioni
+  ifelse(v <= 0.0031308, 12.92 * v, 1.055 * v^(1 / 2.4) - 0.055)
+}
 
-df <- img_df(img)
+# array [y, x, canale] come tabella x, y, fill; f = enc per dati lineari
+arr_t <- function(a, f = enc) {
+  tibble(x = as.vector(col(a[,,1])), y = as.vector(row(a[,,1])),
+         fill = rgb(f(a[,,1]), f(a[,,2]), f(a[,,3])))
+}
 
-df_long <- tidyr::pivot_longer(df, c(R, G, B), names_to = "channel", values_to = "value")
-
-ggplot(df_long, aes(value)) +
-  geom_histogram(bins = 100) +
-  facet_wrap(~channel, ncol = 1) +
-  labs(title = "Istogrammi RGB prima del WB")
+lin <- dec(boats_px / 255)
+luce <- c(1.9, 1, 0.37) # tungsteno (3200 K) rispetto alla luce diurna, RGB lineare (come nell'animazione)
+tung <- sweep(lin, 3, luce, "*")
+gw <- apply(tung, 3, mean)
+gw <- gw[2] / gw # "media grigia": moltiplicatori che rendono uguali le medie dei tre canali
+auto <- sweep(tung, 3, gw, "*")
 ```
 
-::: 
+:::columns
+:::{.column .smaller}
+* Una superficie bianca **riflette la luce che riceve**: sotto una lampada a incandescenza (≈ 3200 K) è arancione, all'ombra (≈ 7500 K) è azzurra
+* Il cervello compensa (*adattamento cromatico*) e continua a vederla bianca; il sensore **non lo fa**
+* Il bilanciamento del bianco (WB) è una **moltiplicazione dei canali**: $R' = k_R\,R$, $G' = G$, $B' = k_B\,B$
+* I moltiplicatori si scelgono in modo che un oggetto **neutro** abbia $R = G = B$
+* In camera si imposta una **temperatura** (K) e una **tinta** (verde–magenta); in automatico la camera *indovina*, ad esempio supponendo che la scena sia mediamente grigia
+
+:::callout-note
+### Temperatura di colore
+È la temperatura di un corpo incandescente che emette luce di quel colore: le luci "calde" hanno temperature **basse**, quelle "fredde" **alte**
+:::
+:::
+
+:::column
+:::panel-tabset
+### Luce diurna
+
+```{r}
+px_plot(arr_t(lin))
+```
+
+### Tungsteno, senza WB
+
+```{r}
+px_plot(arr_t(tung))
+```
+
+### WB automatico
+
+```{r}
+px_plot(arr_t(auto)) +
+  labs(caption = sprintf("moltiplicatori: R ×%.2f · G ×1,00 · B ×%.2f", gw[1], gw[3]))
+```
+:::
+:::
 :::
 
 
+## Bilanciamento del bianco: prova tu
 
----
+<iframe src="../images/wb.html" title="Bilanciamento del bianco: temperatura della luce, WB in camera e moltiplicatori dei canali" width="100%" height="575" style="border:0;display:block" loading="lazy"></iframe>
+
+::: notes
+Una tavola ColorChecker illuminata da una sorgente a temperatura variabile (corpo nero, da 2500 a 10 000 K). A destra la scala delle temperature con la luce (▼) e il WB impostato (▲), e i valori lineari del tassello "grigio 5": nel RAW, i moltiplicatori dei canali e dopo il WB.
+
+- Con WB uguale alla luce il grigio torna neutro: le tre barre a destra arrivano alla linea tratteggiata del verde.
+- Luce 3200 K con WB "Sole": dominante calda; luce diurna con WB "Tungsteno": dominante fredda. Il WB della camera si sceglie per la luce, non per l'effetto.
+- Auto (media grigia): suppone che la media della scena sia neutra; qui funziona bene perché la tavola è equilibrata, ma su una scena dominata da un colore (un prato, un tramonto) sbaglia.
+- Pipetta: clic su un tassello per renderlo neutro. Sui grigi funziona sempre; su un tassello colorato produce una dominante del colore complementare.
+- ←→ WB · ↑↓ luce. Semplificazione: la luce è applicata direttamente ai canali sRGB lineari (von Kries); un sensore vero ha curve di sensibilità proprie e moltiplicatori diversi (tipicamente R ≈ ×2, B ≈ ×1,5).
+:::
+
 
 ## Bilanciamento del bianco: punto critico
 
-- Il WB **non è una correzione estetica**, ma percettiva
-- Va fatto **prima** di contrasto e saturazione
-- Un WB errato distorce:
-  - istogrammi RGB
-  - separazione cromatica
-  - conversioni di spazio colore
+```{r}
+# pipeline semplificata di una camera che salva in JPEG
+jpeg_of <- function(a) {
+  v <- enc(a)                                   # curva sRGB, taglio a 0-1
+  v <- pmin(pmax((v - 0.5) * 1.3 + 0.5, 0), 1)  # contrasto
+  round(v * 255) / 255                          # 8 bit
+}
 
----
+ref <- jpeg_of(lin)       # scatto in luce diurna
+wb_raw <- jpeg_of(auto)   # WB sul RAW, poi JPEG
+j <- jpeg_of(tung)        # JPEG con la dominante
+gj <- apply(j, 3, mean)
+wb_jpg <- pmin(sweep(j, 3, gj[2] / gj, "*"), 1) # stessa correzione, sul JPEG
+
+err <- \(v) mean(abs(v - ref)) * 255 # errore medio rispetto allo scatto in luce diurna
+```
+
+:::columns
+:::{.column .smaller}
+* Il WB è una correzione **esatta solo su dati lineari**: sul RAW i moltiplicatori agiscono direttamente sulla luce misurata
+* In un JPEG i dati sono già passati per curva gamma, contrasto, saturazione e taglio a 8 bit: moltiplicare i canali **non** ricostruisce più la scena
+* Restano dominanti diverse tra ombre e luci, canali saturati, istogrammi deformati e colori meno separati
+* Per questo il WB va fatto **prima** di contrasto e saturazione, e possibilmente sul RAW
+* Il WB **non è una correzione estetica**, ma percettiva: un'eventuale dominante "creativa" si aggiunge dopo, consapevolmente
+
+:::callout-tip
+In Lightroom il WB è il **primo** pannello di *Sviluppo*: non è un caso
+:::
+:::
+
+:::column
+:::panel-tabset
+### WB sul RAW
+
+```{r}
+px_plot(arr_t(wb_raw, identity)) +
+  labs(caption = sprintf("errore medio: %.1f livelli su 255", err(wb_raw)))
+```
+
+### WB sul JPEG
+
+```{r}
+px_plot(arr_t(wb_jpg, identity)) +
+  labs(caption = sprintf("errore medio: %.1f livelli su 255", err(wb_jpg)))
+```
+
+### Istogrammi
+
+```{r}
+list(`Luce diurna` = ref, `WB sul RAW` = wb_raw, `WB sul JPEG` = wb_jpg) %>%
+  imap(\(v, lab) tibble(lab = lab, R = as.vector(v[,,1]), G = as.vector(v[,,2]), B = as.vector(v[,,3]))) %>%
+  list_rbind() %>%
+  pivot_longer(c(R, G, B), names_to = "Colore", values_to = "v") %>%
+  mutate(lab = fct_inorder(lab)) %>%
+  ggplot(aes(x = v * 255, color = Colore)) +
+  geom_freqpoly(bins = 64) +
+  scale_color_discrete(palette = c("blue", "green", "red")) +
+  facet_wrap(~lab, ncol = 1, scales = "free_y") +
+  labs(x = "Livello (0-255)", y = "Pixel")
+```
+:::
+:::
+:::
+
 
 ## Profili ICC: perché sono necessari
 
-::: columns 
-::: {.column width="50%"}
-
-- I numeri RGB **non hanno significato assoluto**
-- Un profilo ICC dice:
-  - che colore *reale* corrisponde a quei numeri
-  - come convertire correttamente tra dispositivi
-
-📌 Senza profilo ICC → i colori sono ambigui
-
 ```{r}
-# confronto valori medi RGB
-mean_rgb <- df_long |>
-  dplyr::group_by(channel) |>
-  dplyr::summarise(mean_value = mean(value))
+# luogo spettrale CIE 1931 (osservatore 2°), x, y ogni 5 nm da 380 a 700 nm (come in cie3d.html)
+locus <- matrix(c(
+  .1741,.0050, .1740,.0050, .1738,.0049, .1736,.0049, .1733,.0048, .1730,.0048, .1726,.0048,
+  .1721,.0048, .1714,.0051, .1703,.0058, .1689,.0069, .1669,.0086, .1644,.0109, .1611,.0138,
+  .1566,.0177, .1510,.0227, .1440,.0297, .1355,.0399, .1241,.0578, .1096,.0868, .0913,.1327,
+  .0687,.2007, .0454,.2950, .0235,.4127, .0082,.5384, .0039,.6548, .0139,.7502, .0389,.8120,
+  .0743,.8338, .1142,.8262, .1547,.8059, .1929,.7816, .2296,.7543, .2658,.7243, .3016,.6923,
+  .3373,.6589, .3731,.6245, .4087,.5896, .4441,.5547, .4788,.5202, .5125,.4866, .5448,.4544,
+  .5752,.4242, .6029,.3965, .6270,.3725, .6482,.3514, .6658,.3340, .6801,.3197, .6915,.3083,
+  .7006,.2993, .7079,.2920, .7140,.2859, .7190,.2809, .7230,.2770, .7260,.2740, .7283,.2717,
+  .7300,.2700, .7311,.2689, .7320,.2680, .7327,.2673, .7334,.2666, .7340,.2660, .7344,.2656,
+  .7346,.2654, .7347,.2653), ncol = 2, byrow = TRUE, dimnames = list(NULL, c("x", "y")))
 
-mean_rgb
+# spazi colore: primari R, G, B e bianco (x, y), esponente della curva di codifica
+spaces <- list(
+  sRGB = list(p = c(.64, .33, .30, .60, .15, .06), w = c(.3127, .3290)),
+  `Display P3` = list(p = c(.68, .32, .265, .69, .15, .06), w = c(.3127, .3290)),
+  `Adobe RGB` = list(p = c(.64, .33, .21, .71, .15, .06), w = c(.3127, .3290), g = 2.2),
+  ProPhoto = list(p = c(.7347, .2653, .1596, .8404, .0366, .0001), w = c(.3457, .3585), g = 1.8)
+)
+xyz <- function(x, y) c(x / y, 1, (1 - x - y) / y)
+to_XYZ <- function(s) { # matrice RGB lineare -> XYZ
+  P <- sapply(1:3, \(i) xyz(s$p[2 * i - 1], s$p[2 * i]))
+  P %*% diag(as.vector(solve(P, xyz(s$w[1], s$w[2]))))
+}
+M_srgb <- to_XYZ(spaces$sRGB)
+pal <- c(sRGB = "black", `Display P3` = "#c51b7d", `Adobe RGB` = "#e66101", ProPhoto = "#5e3c99")
+tri <- imap(spaces, \(s, n) tibble(space = n, x = s$p[c(1, 3, 5, 1)], y = s$p[c(2, 4, 6, 2)])) %>%
+  list_rbind() %>%
+  mutate(space = fct_inorder(space))
+
+# il diagramma di cromaticità, colorato con i colori visualizzabili (sRGB)
+inside <- function(px, py, poly) { # ray casting
+  res <- logical(length(px)); j <- nrow(poly)
+  for (i in seq_len(nrow(poly))) {
+    xi <- poly[i, 1]; yi <- poly[i, 2]; xj <- poly[j, 1]; yj <- poly[j, 2]
+    res <- xor(res, ((yi > py) != (yj > py)) & (px < (xj - xi) * (py - yi) / (yj - yi) + xi))
+    j <- i
+  }
+  res
+}
+bg <- expand_grid(x = seq(0, 0.75, 0.004), y = seq(0, 0.85, 0.004)) %>%
+  filter(inside(x, y, locus)) %>%
+  mutate(fill = pmap_chr(list(x, y), \(x, y) {
+    c <- pmax(0, solve(M_srgb, xyz(x, y)))
+    c <- enc(c / max(c))
+    rgb(c[1], c[2], c[3])
+  }))
+cie_base <- function() {
+  ggplot() +
+    geom_raster(aes(x, y, fill = fill), bg, alpha = 0.55) +
+    scale_fill_identity() +
+    geom_polygon(aes(x, y), as_tibble(locus), fill = NA, color = "grey30") +
+    coord_fixed(xlim = c(0, 0.8), ylim = c(0, 0.9), expand = FALSE) +
+    labs(x = "x", y = "y") +
+    theme_minimal()
+}
+
+# stessi numeri in spazi diversi
+rgb_to_xy <- function(code, s) {
+  v <- code / 255
+  v <- if (is.null(s$g)) dec(v) else v^s$g
+  X <- to_XYZ(s) %*% v
+  c(x = X[1] / sum(X), y = X[2] / sum(X))
+}
+same <- expand_grid(
+  code = list(`(0, 255, 0)` = c(0, 255, 0), `(230, 120, 40)` = c(230, 120, 40), `(40, 80, 220)` = c(40, 80, 220)),
+  space = names(spaces)[c(1, 3, 4)]
+) %>%
+  mutate(
+    num = names(code),
+    xy = map2(code, space, \(c, s) rgb_to_xy(c, spaces[[s]])),
+    x = map_dbl(xy, "x"), y = map_dbl(xy, "y"),
+    space = factor(space, levels(tri$space))
+  )
 ```
 
-➡️ Stessi numeri RGB, profili diversi → **colori diversi**
+:::columns
+:::{.column .smaller}
+* Un file contiene solo **numeri**, ad es. $(0, 255, 0)$: *quanto* di ciascun primario
+* Ma **quale** rosso, verde, blu? E quale bianco? Lo dice il **profilo ICC** incorporato nel file
+* Il profilo collega i numeri a un **colore assoluto** (XYZ o Lab, lo *spazio di connessione*)
+* I numeri RGB, da soli, **non hanno significato assoluto**: stessi numeri, profili diversi → colori diversi (a destra)
+* Senza profilo, i programmi assumono sRGB: i colori sono **ambigui**
 
-::: 
-::: {.column width="50%"}
-
-{width=100%}
-
-*Pipeline colore semplificata con profili ICC*
-
-::: 
+:::callout-note
+### Due famiglie di profili
+* **di dispositivo**: descrivono una camera, un monitor (calibrato), una stampante con una certa carta
+* **di spazio**: sRGB, Adobe RGB, ProPhoto: spazi di lavoro standard, indipendenti dal dispositivo
+:::
 :::
 
-- I numeri RGB **non hanno significato assoluto**
-- Un profilo ICC dice:
-  - che colore *reale* corrisponde a quei numeri
-  - come convertire correttamente tra dispositivi
+:::column
+```{r}
+cie_base() +
+  geom_path(aes(x, y, color = space), filter(tri, space %in% same$space)) +
+  geom_point(aes(x, y, color = space, shape = num), same, size = 3, stroke = 1.2) +
+  scale_color_manual(values = pal) +
+  scale_shape_manual(values = c(1, 2, 0)) +
+  labs(color = "Profilo", shape = "Numeri nel file")
+```
+:::
+:::
 
-📌 Senza profilo ICC → i colori sono ambigui
-
----
 
 ## Catena del colore (semplificata)
 
-1. Sensore (risposta spettrale propria)
-2. Profilo camera
-3. Spazio di lavoro (es. ProPhoto)
-4. Editing
-5. Conversione verso output (monitor / stampa)
+```{mermaid}
+flowchart LR
+  A["Sensore<br/>RGB della camera"] --> B["Interpolazione<br/>e WB"] --> C["Profilo camera<br/>(DCP / ICC)"] --> D["Spazio di lavoro<br/>ProPhoto lineare"] --> E["Editing<br/>curve, HSL, ..."] --> F["Uscita<br/>sRGB · P3 · stampa"]
+```
 
-➡️ Ogni passaggio è una **trasformazione di coordinate**
+```{r}
+M_a2s <- solve(M_srgb, to_XYZ(spaces$`Adobe RGB`)) # Adobe RGB lineare -> sRGB lineare
+bmatrix <- function(m) {
+  rows <- apply(m, 1, \(r) paste(sprintf("%.3f", round(r, 3) + 0), collapse = " & "))
+  paste0("\\begin{bmatrix}", paste(rows, collapse = " \\\\ "), "\\end{bmatrix}")
+}
+green <- M_a2s %*% c(0, 1, 0)
+```
 
----
+:::columns
+:::{.column .smaller}
+* Ogni passaggio è una **trasformazione di coordinate** tra spazi colore
+* Ogni profilo dice come passare dal proprio spazio allo spazio assoluto XYZ e viceversa
+* Il profilo camera traduce l'RGB *del sensore* (che dipende dai suoi filtri) in colori assoluti: è qui che nascono le differenze di "resa colore" tra marche e profili (*Adobe Standard*, *Camera Neutral*, ...)
+* Lo spazio di lavoro è ampio e **lineare**: le operazioni sono esatte
+* La conversione verso l'uscita è l'unico passaggio in cui si possono **perdere** colori
+:::
 
-## Cos’è il gamut
+:::{.column .smaller}
+Tra due spazi RGB lineari la conversione è una **matrice 3×3**. Da Adobe RGB a sRGB:
 
-- Il gamut è l’insieme dei colori **rappresentabili**
-- Dipende dal dispositivo o dallo spazio colore
-- Non tutti i colori percepibili sono rappresentabili
+$$
+`r bmatrix(M_a2s)`
+$$
 
-Esempio:
+Il verde puro di Adobe RGB $(0, 1, 0)$ diventa in sRGB $(`r sprintf("%.2f", green)`)$: i valori **negativi** dicono che quel colore è **fuori** dal gamut sRGB
+:::
+:::
 
-- sRGB ⊂ AdobeRGB ⊂ ProPhotoRGB
 
----
+## Cos'è il gamut
+
+```{r}
+# area di un poligono (formula di Gauss)
+area <- function(x, y) abs(sum(x * lead(y, default = y[1]) - lead(x, default = x[1]) * y)) / 2
+a_locus <- area(locus[, 1], locus[, 2])
+labs_gamut <- tri %>%
+  group_by(space) %>%
+  slice(1:3) %>%
+  summarise(a = area(x, y) / a_locus) %>%
+  mutate(lab = sprintf("%s (%.0f%%)", space, 100 * a))
+```
+
+:::columns
+:::{.column .smaller}
+* Il **gamut** è l'insieme dei colori **rappresentabili** da un dispositivo o in uno spazio colore
+* Sul diagramma di cromaticità è il **triangolo** dei tre primari: si possono ottenere solo i colori *tra* i primari
+* Non tutti i colori percepibili sono rappresentabili: nessun triangolo di colori reali copre tutta la "campana"
+* In ordine crescente: **sRGB ⊂ Adobe RGB ⊂ ProPhoto RGB**
+* Display P3 (smartphone, Mac, TV recenti) ha più rossi di Adobe RGB, ma meno verdi
+* ProPhoto copre quasi tutto lo spazio visibile, ma due suoi primari sono **immaginari** (fuori dalla campana)
+
+:::callout-warning
+Il triangolo è solo una sezione: il gamut è un **solido** 3-D, che si stringe verso il bianco e il nero. Le percentuali in legenda sono aree sul diagramma $xy$, che non è percettivamente uniforme
+:::
+:::
+
+:::column
+```{r}
+cie_base() +
+  geom_path(aes(x, y, color = space), tri, linewidth = 0.9) +
+  geom_point(aes(.3127, .3290), shape = 3) +
+  annotate("text", .3127, .3290, label = "D65", hjust = -0.2, vjust = 1.3, size = 3) +
+  scale_color_manual(values = pal, labels = labs_gamut$lab) +
+  labs(color = "Spazio (% del diagramma)")
+```
+:::
+:::
+
 
 ## Gamut e postproduzione
 
-::: columns 
-::: {.column width="50%"}
-
-- Aumentare saturazione ≠ aumentare gamut
-- I colori fuori gamut vengono:
-  - compressi
-  - tagliati (clipping)
-
 ```{r}
-# saturazione artificiale
-# img_sat <- image_append(c(img, image_normalize(img)))
-# img_sat
+luma <- function(a) 0.2126 * a[,,1] + 0.7152 * a[,,2] + 0.0722 * a[,,3] # luminanza
+satur <- function(a, k) { # allontana i canali dal grigio della stessa luminanza
+  Y <- luma(a)
+  sweep(sweep(a, 1:2, Y) * k, 1:2, Y, "+")
+}
+Y <- luma(lin)
+sat <- satur(lin, 1.8)
+out <- apply(sat < 0 | sat > 1, 1:2, any) # pixel fuori dal gamut sRGB
 ```
 
-📌 Problema tipico: colori vividi a monitor → spenti in stampa
-
-::: 
-::: {.column width="50%"}
-
-{width=100%}
-
-*Confronto concettuale tra gamut (sRGB vs AdobeRGB)*
-
-::: 
+:::columns
+:::{.column .smaller}
+* Aumentare la **saturazione** spinge i colori verso il bordo del diagramma, ma il gamut di uscita resta **fisso**
+* Aumentare la saturazione ≠ aumentare il gamut
+* I colori fuori gamut vengono:
+  - **tagliati** (*clipping*): un canale si ferma a 0 o a 255, la tinta cambia e il dettaglio si appiattisce
+  - **compressi**: desaturati fino al bordo del gamut; la tinta resta, ma si perde separazione tra colori vicini
+  - **deformati**: le sfumature diventano bande uniformi
+* Problema tipico: colori vividi a monitor → **spenti in stampa** (il gamut di carta e inchiostri è più piccolo di quello di un display)
 :::
 
-- Aumentare saturazione ≠ aumentare gamut
-- I colori fuori gamut vengono:
-  - compressi
-  - tagliati (clipping)
-  - deformati
-
-📌 Problema tipico: colori vividi a monitor → spenti in stampa
-
----
-
-## Visualizzare il gamut (idea)
-
-::: columns 
-::: {.column width="50%"}
-
-- Lightroom lavora sempre in uno **spazio interno molto ampio** (simile a ProPhoto)
-- Il problema del gamut emerge:
-  - in **soft proofing**
-  - in **export**
-- Il diagramma CIE xy serve a *capire*, non a lavorare
+:::column
+:::panel-tabset
+### Originale
 
 ```{r}
-library(ggplot2)
-
-# dati semplificati per illustrare il concetto di gamut
-cie <- data.frame(
-  x = c(0.64, 0.30, 0.15, 0.64),
-  y = c(0.33, 0.60, 0.06, 0.33),
-  space = "sRGB"
-)
-
-ggplot(cie, aes(x, y)) +
-  geom_polygon(fill = NA) +
-  coord_equal() +
-  labs(title = "Gamut sRGB (rappresentazione concettuale)")
+px_plot(arr_t(lin))
 ```
 
-::: 
-::: {.column width="50%"}
+### Saturazione ×1,8
 
-> In Lightroom non *vediamo* il gamut, ma ne subiamo gli effetti in output
+```{r}
+px_plot(arr_t(sat))
+```
 
-- Avvisi di gamut in soft proof
-- Colori saturi che collassano
-- Perdita di separazione cromatica
+### Fuori gamut
 
-::: 
+```{r}
+tibble(x = as.vector(col(Y)), y = as.vector(row(Y)),
+       fill = ifelse(as.vector(out), "#d7191c", grey(enc(as.vector(Y))))) %>%
+  px_plot() +
+  labs(caption = sprintf("in rosso: %.0f%% dei pixel fuori dal gamut sRGB", 100 * mean(out)))
+```
+:::
+:::
 :::
 
-- Il diagramma CIE xy mostra:
-  - colori percepibili
-  - contorni dei gamut
-- Utile concettualmente, **non operativo**
 
-> In pratica lavoriamo sempre in RGB
+## Visualizzare il gamut
 
----
+```{r}
+set.seed(1)
+idx <- sample(W * H, 6000)
+chroma <- function(a, lab) { # cromaticità x, y dei pixel di un'immagine sRGB lineare
+  m <- cbind(as.vector(a[,,1]), as.vector(a[,,2]), as.vector(a[,,3]))[idx, ]
+  X <- m %*% t(M_srgb)
+  tibble(lab = lab, x = X[, 1] / rowSums(X), y = X[, 2] / rowSums(X),
+         fill = rgb(enc(m[, 1]), enc(m[, 2]), enc(m[, 3])))
+}
+pts <- bind_rows(chroma(lin, "Originale"), chroma(sat, "Saturazione ×1,8")) %>%
+  filter(is.finite(x))
+```
+
+:::columns
+:::{.column .smaller}
+* Ogni pixel ha una cromaticità: l'immagine occupa una **nuvola** di punti sul diagramma
+* Con la saturazione la nuvola si allarga e **esce** dal triangolo sRGB (a destra)
+* Lightroom lavora in uno spazio interno molto ampio (simile a ProPhoto): durante l'editing *non vediamo* il gamut, ma ne **subiamo gli effetti in uscita**
+* Per vederli si usa la **prova colore** (*soft proofing*):
+  - si sceglie il profilo di destinazione (sRGB, stampante + carta)
+  - l'avviso di gamut evidenzia i colori fuori gamut, sul monitor e su quello di destinazione
+  - si correggono localmente (saturazione, HSL) **prima** dell'esportazione
+
+:::callout-note
+Il diagramma CIE serve a **capire**, non a lavorare: in pratica lavoriamo sempre in RGB
+:::
+:::
+
+:::column
+```{r}
+cie_base() +
+  geom_point(aes(x, y, color = fill), pts, size = 0.5) +
+  scale_color_identity() +
+  geom_path(aes(x, y), filter(tri, space == "sRGB"), linewidth = 0.8) +
+  facet_wrap(~lab) +
+  coord_fixed(xlim = c(0.05, 0.65), ylim = c(0.05, 0.65), expand = FALSE)
+```
+:::
+:::
+
 
 ## Lightroom: perché uno spazio interno ampio
 
-::: columns 
-::: {.column width="50%"}
-
-- Lightroom usa un **RGB molto esteso** (simile a ProPhoto)
-- Serve a:
-  - evitare clipping durante editing
-  - preservare saturazioni elevate
-- L’utente **non sceglie** questo spazio
-
-📌 Il problema nasce **solo in export**
-
 ```{r}
-# confronto saturazione su pixel
-set.seed(1)
-rgb <- data.frame(
-  R = runif(1000, 0.2, 0.9),
-  G = runif(1000, 0.2, 0.9),
-  B = runif(1000, 0.2, 0.9)
-)
-
-rgb$sat <- pmax(rgb$R, rgb$G, rgb$B) - pmin(rgb$R, rgb$G, rgb$B)
-
-ggplot(rgb, aes(sat)) +
-  geom_histogram(bins = 50) +
-  labs(title = "Distribuzione della saturazione (spazio ampio)")
+v <- seq(0.40, 0.50, length.out = 600) # sfumatura di cielo, poco contrastata
+post <- tibble(
+  x = rep(seq_along(v), 2),
+  bit = rep(c("8 bit", "16 bit"), each = length(v)),
+  v = c(round(v * 255) / 255, round(v * 65535) / 65535)
+) %>%
+  mutate(
+    bit = fct_inorder(bit),
+    s = (v - 0.40) / 0.10, # curva molto ripida: quel tratto ora va da 0 a 1
+    fill = rgb(enc(0.25 * s), enc(0.45 * s), enc(s))
+  )
 ```
 
-::: 
-::: {.column width="50%"}
+:::columns
+:::{.column .smaller}
+* Lightroom lavora in un RGB **molto esteso** (simile a ProPhoto, lineare): l'utente **non sceglie** questo spazio
+* Serve a:
+  - evitare il clipping dei colori durante l'editing
+  - conservare le saturazioni elevate del RAW
+* Il problema nasce **solo in esportazione**: conversione verso sRGB (o la stampante) → compressione o clipping
+* Uno spazio ampio **richiede più bit**: gli stessi livelli coprono più colori, quindi due livelli vicini sono più distanti
+* Con 8 bit, una curva ripida su una sfumatura (cielo) produce **bande** (*posterizzazione*): in quel tratto ci sono circa `r round(0.1 * 2^8)` livelli a 8 bit contro `r formatC(round(0.1 * 2^16), big.mark = ".", decimal.mark = ",", format = "d")` a 16 bit
 
-- In Develop: tutto sembra "ok"
-- In Export sRGB:
-  - compressione
-  - clipping
-
-> Lightroom protegge l’editing, non l’output finale
-
-::: 
+:::callout-warning
+Per uno spazio ampio (ProPhoto, Adobe RGB) servono **16 bit**: esporta in TIFF 16 bit se l'immagine deve essere ancora modificata
+:::
 :::
 
-- Gamut molto ampio
-- Riduce il rischio di clipping in editing
-- **Richiede profondità elevata** (16 bit)
+:::column
+:::panel-tabset
+### Sfumatura
 
-⚠️ Con 8 bit → posterizzazione
+```{r}
+#| fig-height: 3
+ggplot(post, aes(x, bit, fill = fill)) +
+  geom_raster() +
+  scale_fill_identity() +
+  scale_x_continuous(expand = c(0, 0)) +
+  labs(x = NULL, y = NULL, title = "Cielo dopo una curva molto ripida") +
+  theme_minimal() +
+  theme(axis.text.x = element_blank(), panel.grid = element_blank())
+```
 
----
+### Profilo
+
+```{r}
+ggplot(post, aes(x, s, color = bit)) +
+  geom_line(linewidth = 0.8) +
+  coord_cartesian(xlim = c(200, 320), ylim = c(0.3, 0.55)) +
+  labs(x = "Posizione", y = "Valore dopo la curva", color = NULL)
+```
+:::
+:::
+:::
+
 
 ## Messaggi chiave da portare a casa
 
-- Il colore è una *costruzione percettiva*
-- RGB funziona perché l’occhio è tricromatico
-- WB e profili ICC sono **fondamentali**, non opzionali
-- Il gamut è un vincolo fisico, non un’opinione
+* Il colore è una **costruzione percettiva**: RGB funziona perché l'occhio è tricromatico
+* I numeri RGB hanno senso solo con un **profilo**: senza, i colori sono ambigui
+* Il sensore misura **luce**, non colore: il colore nasce dalla CFA e dall'interpolazione
+* Il RAW conserva tutta l'informazione (bit, gamma dinamica, WB reversibile); il JPEG è una **copia sviluppata e compressa**
+* WB e profili sono **fondamentali**, non opzionali: il WB va fatto per primo, sui dati lineari
+* Il gamut è un **vincolo fisico**, non un'opinione: lavora in uno spazio ampio a 16 bit, controlla l'uscita con la prova colore
 
----
 
-## Esercitazione guidata (Lightroom-centric)
-
-::: columns 
-::: {.column width="50%"}
-
-**Stesso file RAW**
-
-1. WB automatico
-2. WB manuale (pipetta su grigio)
-3. Saturazione + Vibrance
+## Esercitazione guidata (Lightroom)
 
 ```{r}
-# analisi istogrammi RGB su crop
-info <- image_info(img) # toglie 100 px per lato
-crop <- image_crop(img, geometry_area(info$width - 200, info$height - 200, 100, 100))
-
-df_crop <- img_df(crop) |>
-  tidyr::pivot_longer(c(R, G, B), names_to = "channel", values_to = "value")
-
-ggplot(df_crop, aes(value)) +
-  geom_histogram(bins = 80) +
-  facet_wrap(~channel, ncol = 1)
+hist_t <- function(a, lab) { # istogramma "alla Lightroom": tre canali sovrapposti
+  tibble(lab = lab, R = as.vector(enc(a[,,1])), G = as.vector(enc(a[,,2])), B = as.vector(enc(a[,,3])))
+}
 ```
 
-**Domanda chiave**:
+:::columns
+:::{.column .smaller}
+**Stesso file RAW**, tre versioni (copie virtuali):
 
-> cosa è cambiato nei numeri, non nell’immagine?
+1. WB **automatico**
+2. WB **manuale**: pipetta su un oggetto neutro (grigio o bianco non saturo)
+3. Saturazione **+** Vividezza, poi *Prova colore* in sRGB con l'avviso di gamut
 
-::: 
-::: {.column width="50%"}
+Per ogni versione osserva l'**istogramma**:
 
-- WB → riallinea i canali
-- Saturazione → aumenta separazione
-- Export → applica i vincoli del gamut
+* il WB **riallinea** i canali (le tre curve si sovrappongono sui neutri)
+* la saturazione li **separa**
+* l'esportazione applica i **vincoli del gamut**
 
-📌 Lightroom è *non distruttivo*, ma **non è neutro**
-
-::: 
+:::callout-important
+### Domanda chiave
+Cosa è cambiato **nei numeri**, non solo nell'immagine? Lightroom è *non distruttivo*, ma **non è neutro**
+:::
 :::
 
-- Stessa immagine RAW
-- WB diverso
-- Spazio colore diverso
-- Analisi istogrammi RGB
-
-➡️ Osservare cosa cambia *numericamente*, non solo visivamente
-
+:::column
+```{r}
+bind_rows(
+  hist_t(tung, "Tungsteno, senza WB"),
+  hist_t(auto, "WB automatico"),
+  hist_t(satur(auto, 1.8), "WB + saturazione ×1,8")
+) %>%
+  pivot_longer(c(R, G, B), names_to = "Colore", values_to = "v") %>%
+  mutate(lab = fct_inorder(lab)) %>%
+  ggplot(aes(x = v * 255, fill = Colore)) +
+  geom_histogram(bins = 64, position = "identity", alpha = 0.4) +
+  scale_fill_discrete(palette = c("blue", "green", "red")) +
+  facet_wrap(~lab, ncol = 1, scales = "free_y") +
+  labs(x = "Livello (0-255)", y = "Pixel")
+```
+:::
+:::

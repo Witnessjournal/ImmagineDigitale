@@ -15,6 +15,8 @@ format: witnessjournal-revealjs
 ```{r setup}
 library(tidyverse)
 library(magick)
+library(zoo)
+
 
 # pixel di un'immagine magick come tabella R, G, B (valori 0-1)
 img_df <- function(img) {
@@ -526,17 +528,152 @@ Esistono ancche i sensori **Foveon** (Sigma) che non hanno una CFA, ma tre fotos
 :::
 :::
 
+
+
+
 ## Interpolazione, o "sviluppo RAW"
 
 :::columns
 :::column
-left
+Il sensore raccoglie quindi un numero da $0-2^n$ per ogni fotosito, ma i fotositi raccolgono colori diversi in posizioni diverse: come ottenere i **pixel**?
+
+* Per ogni posizione di fotosito è necessario **ricostruire** le informazioni dei due colori mancanti dai valori dei fotositi adiacenti
+* Questa procedura si chiama **interpolazione**
+* Viene effettuata:
+  - dalla camera, durante la creazione del file JPEG
+  - da un sw di postproduzione durante la fase di **sviluppo** di un file RAW
+
 :::
 
 :::column
 ![](../images/xtrans-3.png){width=400px fig-align="center"}
 :::
 :::
+
+## Dai fotositi ai pixel
+
+```{r}
+boats <- image_read("../images/boats.png")
+boats_px <- as.integer(boats[[1]]) # array [y, x, canale], valori 0-255
+h=200
+img <- as.raster(boats)
+img_m <- as.matrix(img)  # [row, col] of "#RRGGBB" strings
+img_t <- tibble(x = as.vector(col(img_m)), y = as.vector(row(img_m)), fill = as.vector(img_m))
+W <- image_info(boats)$width
+H <- image_info(boats)$height
+```
+
+
+:::columns
+:::column
+
+Facciamo un esempio: partiamo da un'immagine completa, estraiamo una linea di pixel a altezza 200
+
+* questa riga contiene i tre colori per ogni pixel
+* per ogni pixel estraiamo solo il colore che avrebbe il corrispondente fotosito secondo la sequenza X-Trans: --[G]{.bgreen}[B]{.bblue}[R]{.bred}[G]{.bgreen}[R]{.bred}[B]{.bblue}--
+
+:::callout-note
+Usiamo il reticolo X-Trans incece che Bayer per semplicità: lavorando su un'unica linea di pixel, il reticolo Bayer non ha mai tutti e tre i colori, mentre X-Trans sì.
+:::
+:::
+
+:::column
+
+:::panel-tabset
+### Immagine
+
+```{r}
+img_t %>%
+  ggplot(aes(x, y, fill = fill)) +
+  geom_raster() +
+  scale_fill_identity() +            # use the hex strings as they are
+  scale_y_reverse() +                # row 1 at the top, like the image
+  geom_hline(yintercept = h, linetype = 2) +
+  coord_fixed(expand = TRUE)
+```
+
+### Sezione `h=200`
+
+```{r}
+line <- boats_px[h,,] %>% 
+  as_tibble(.name_repair = ~c("R","G","B")) %>% 
+  mutate(w=1:n(), .before=R)
+data <- line %>% 
+  pivot_longer(-w, names_to = "Color", values_to = "Intensity")
+
+p <- data %>% 
+  ggplot(aes(x=w, y=Intensity, fill=Color, group=Color)) + 
+  geom_hline(yintercept=c(0,255), linetype=1, color="darkred") +
+  scale_fill_discrete(palette=c("blue", "green", "red")) +
+  labs(x="Posizione", y="Intensità", fill="Colore")
+p + geom_col(position="dodge") + coord_cartesian(ylim=c(0, 256)) 
+```
+
+### Dettaglio
+
+```{r}
+p + geom_col(position="dodge") + 
+  coord_cartesian(xlim=c(0,9) + 100, ylim=c(0, 256))
+  # coord_cartesian(ylim=c(0, 256))
+```
+
+:::
+
+:::
+:::
+
+
+## Dai fotositi ai pixel
+
+```{r}
+raw <- line %>% 
+  mutate(
+    R = ifelse(row_number() %% 3 == 1, R, NA),
+    G = ifelse(row_number() %% 3 == 2, G, NA),
+    B = ifelse(row_number() %% 3 == 0, B, NA)
+  ) 
+
+raw_p <- raw %>% 
+  mutate(
+    R = na.spline(R) %>% round(),
+    G = na.spline(G) %>% round(), 
+    B = na.spline(B) %>% round()
+  ) %>% 
+  pivot_longer(-w, names_to = "Color", values_to = "Intensity")
+```
+
+:::columns
+:::column
+
+* I cerchi 🔴🟢🔵 rappresentano i colori effettivamente disponibili
+* Le linee rappresentano i valori **interpolati** sui pixel adiacenti
+* Le barre rappresentano l'immagine "reale"
+
+Algoritmi di interpolazione più o meno sofisticati producono risultati leggermente diversi soprattutto in prossimità di transizioni brusche.
+
+:::callout-important
+### Attenzione
+Questa è una **semplificazione** che considera soltanto una dimensione (righe). In realtà l'interpolazione prende in considerazione l'intera griglia di valori (righe e colonne)
+:::
+
+:::
+
+:::column
+```{r}
+ggplot() + 
+  geom_hline(yintercept=c(0, 255), linetype=1, color="darkred") +
+  geom_col(aes(x=w, y=Intensity, fill=Color, group=Color), data, position="dodge") + 
+  geom_line(aes(x=w, y=Intensity, color=Color, group=Color), raw_p) +
+  geom_point(aes(x=w, y=value, fill=name), pivot_longer(raw, -w), size=4, stroke=1.5, shape=21, color=grey(1)) +
+  scale_fill_discrete(palette=c("blue", "green", "red")) +
+  scale_color_discrete(palette=c("blue", "green", "red")) +
+  coord_cartesian(xlim=c(0,9) + 100, ylim=c(0, 256)) +
+  labs(x="Posizione", y="Intensità", fill="Colore", color="Colore")
+```
+
+:::
+:::
+
 
 
 ## Formati RAW

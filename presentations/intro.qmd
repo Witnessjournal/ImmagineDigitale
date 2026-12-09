@@ -21,9 +21,6 @@ knitr::opts_chunk$set(
 library(tidyverse)
 library(magick)
 library(zoo)
-
-boats <- image_read("../images/boats.png")
-boats_px <- as.integer(boats[[1]]) # array [y, x, canale], valori 0-255
 ```
 
 ## Contenuti del corso
@@ -32,13 +29,25 @@ boats_px <- as.integer(boats[[1]]) # array [y, x, canale], valori 0-255
 ## Immagini
 
 ```{r}
+boats <- image_read("../images/boats.png")
+boats_px <- as.integer(boats[[1]]) # array [y, x, canale], valori 0-255
 h=200
-plot(as.raster(boats))
-abline(h=image_info(boats)$height - h, lty=2) # plot.raster ha l'asse y verso l'alto
+img <- as.raster(boats)
+img_m <- as.matrix(img)  # [row, col] of "#RRGGBB" strings
+img_t <- tibble(x = as.vector(col(img_m)), y = as.vector(row(img_m)), fill = as.vector(img_m))
+W <- image_info(boats)$width
+H <- image_info(boats)$height
 ```
 
-
-
+```{r}
+img_t %>%
+  ggplot(aes(x, y, fill = fill)) +
+  geom_raster() +
+  scale_fill_identity() +            # use the hex strings as they are
+  scale_y_reverse() +                # row 1 at the top, like the image
+  geom_hline(yintercept = h, linetype = 2) +
+  coord_fixed(expand = TRUE)
+```
 
 ##
 
@@ -51,8 +60,9 @@ data <- line %>%
 
 p <- data %>% 
   ggplot(aes(x=w, y=Intensity, fill=Color, group=Color)) + 
-  geom_hline(yintercept=c(0,255), linetype=2) +
-  scale_fill_discrete(palette=c("blue", "green", "red"))
+  geom_hline(yintercept=c(0,255), linetype=1, color="darkred") +
+  scale_fill_discrete(palette=c("blue", "green", "red")) +
+  labs(x="Posizione", y="Intensità", fill="Colore")
 p + geom_col(position="dodge") + coord_cartesian(ylim=c(0, 256)) 
 ```
 
@@ -74,9 +84,9 @@ raw <- line %>%
 
 raw_p <- raw %>% 
   mutate(
-    R = na.approx(R) %>% round(),
-    G = c(NA, na.approx(G) %>% round(), NA, NA),
-    B = c(NA, NA, na.approx(B) %>% round(), NA)
+    R = na.spline(R) %>% round(),
+    G = na.spline(G) %>% round(), 
+    B = na.spline(B) %>% round()
   ) %>% 
   pivot_longer(-w, names_to = "Color", values_to = "Intensity")
 
@@ -88,12 +98,13 @@ ggplot() +
 
 ```{r}
 ggplot() + 
-  geom_hline(yintercept=c(0, 255), linetype=2) +
+  geom_hline(yintercept=c(0, 255), linetype=1, color="darkred") +
   geom_col(aes(x=w, y=Intensity, fill=Color, group=Color), data, position="dodge") + 
   geom_line(aes(x=w, y=Intensity, color=Color, group=Color), raw_p) +
   geom_point(aes(x=w, y=value, fill=name), pivot_longer(raw, -w), size=4, stroke=1.5, shape=21, color=grey(1)) +
   scale_fill_discrete(palette=c("blue", "green", "red")) +
   scale_color_discrete(palette=c("blue", "green", "red")) +
-  coord_cartesian(xlim=c(0,9) + 100, ylim=c(0, 256))
+  coord_cartesian(xlim=c(0,9) + 100, ylim=c(0, 256)) +
+  labs(x="Posizione", y="Intensità", fill="Colore", color="Colore")
 ```
 

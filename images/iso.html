@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ISO e sensibilità</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap">
+<style>
+:root{--ink:#1d1d1f;--mute:#77777c;--line:#c9c9cc;--red:#910900}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--ink);font:13px/1.25 "Roboto Condensed",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:auto 1fr auto;height:100%;border:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ctl>span{color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.row{grid-column:2/-1;display:flex;gap:12px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;padding:2px 7px;border:0;border-left:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+label{display:flex;gap:4px;align-items:center;white-space:nowrap;cursor:pointer}
+input[type=range]{width:100%;accent-color:var(--red)}
+input[type=checkbox]{accent-color:var(--red)}
+output{font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
+.pane{position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%}
+.read{padding:5px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ctl">
+    <span>Luce raccolta</span><input id="light" type="range" min="-6" max="1" step="1" value="0" title="tempo × diaframma, in stop rispetto all'esposizione corretta a ISO 100"><output id="lo"></output>
+    <span>ISO</span>
+    <div class="row">
+      <div class="seg" id="iso"></div>
+      <label title="alza gli ISO quanto basta a compensare la luce mancante"><input id="auto" type="checkbox" checked>ISO auto</label>
+    </div>
+  </div>
+  <div class="pane"><canvas id="cv"></canvas></div>
+  <div class="read" id="read"></div>
+</div>
+<script>
+// ---------- modello: un sensore tipico, numeri in elettroni riferiti all'ingresso ----------
+const FWC = 50000;        // capacità del pozzetto, e⁻
+const PRE = 1.5;          // rumore a monte dell'amplificatore, e⁻
+const POST = 15;          // rumore a valle (ADC ecc.) a ISO 100, e⁻: diviso per il guadagno
+const BITS = 14, L = 2 ** BITS - 1, EPS = FWC / L;   // a ISO 100 il fondo scala dell'ADC = pozzetto pieno
+const STOPS = 16;         // la scena (una rampa) copre 16 stop
+const ISOS = [100, 200, 400, 800, 1600, 3200, 6400];
+const S = { light: 0, iso: 100, auto: true };
+const G = () => S.iso / 100;
+const fullScale = () => FWC / G();                                   // e⁻ che saturano l'ADC
+const readNoise = (g) => Math.hypot(PRE, POST / g);                  // rumore di lettura totale riferito all'ingresso
+const dr = (g) => Math.log2(Math.min(FWC, FWC / g) / readNoise(g));
+const eAt = (t) => FWC * 2 ** (S.light + STOPS * (t - 1));           // elettroni raccolti nel punto t della scena
+console.assert(Math.abs(dr(1) - 11.70) < 0.01 && Math.abs(dr(64) - 9.01) < 0.01, "gamma dinamica");
+
+// rumore fisso (stesso per entrambe le strisce): differiscono solo per dove si applica il guadagno
+let seed = 11; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const NW = 1200, NH = 160, Z = [0, 1, 2].map(() => Float32Array.from({ length: NW * NH }, gauss));
+
+// ---------- disegno ----------
+const cv = document.getElementById("cv");
+let C;
+const fmtN = (v) => Math.round(v).toLocaleString("it-IT");
+const fmt = (v, d = 1) => v.toFixed(d).replace(".", ",");
+const sEV = (v) => (v > 0 ? "+" : v < 0 ? "−" : "±") + fmt(Math.abs(v), 0) + " EV";
+const font = (px, bold) => `${bold ? 700 : 400} ${px}px "Roboto Condensed",sans-serif`;
+function resize() {
+  const r = cv.parentElement.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  C = { g, w: r.width, h: r.height, dpr };
+}
+
+function box(g, x, y, w, h, title, sub) {
+  g.fillStyle = "#fff"; g.strokeStyle = "#1d1d1f"; g.lineWidth = 1.2; g.fillRect(x, y, w, h); g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  g.fillStyle = "#1d1d1f"; g.font = font(11, true); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(title, x + w / 2, y + h / 2 - (sub ? 6 : 0));
+  if (sub) { g.font = font(10); g.fillStyle = "#77777c"; g.fillText(sub, x + w / 2, y + h / 2 + 7); }
+}
+function arrow(g, x0, x1, y) {
+  g.strokeStyle = "#1d1d1f"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1 - 1, y); g.stroke();
+  g.fillStyle = "#1d1d1f"; g.beginPath(); g.moveTo(x1, y); g.lineTo(x1 - 6, y - 3.5); g.lineTo(x1 - 6, y + 3.5); g.fill();
+}
+function noiseIn(g, x, yTop, yLine, text) {        // freccia di rumore che entra nella catena dall'alto
+  g.strokeStyle = "#910900"; g.fillStyle = "#910900"; g.lineWidth = 1.2;
+  g.beginPath(); g.moveTo(x, yTop + 12); g.lineTo(x, yLine - 6); g.stroke();
+  g.beginPath(); g.moveTo(x, yLine - 2); g.lineTo(x - 3.5, yLine - 8); g.lineTo(x + 3.5, yLine - 8); g.fill();
+  g.beginPath(); g.arc(x, yLine, 2.5, 0, 7); g.fill();
+  g.font = font(10, true); g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(text, x, yTop + 9);
+}
+
+function chain(g, w, y) {
+  // luce → pozzetto → (+rumore a monte) → amplificatore ×G → (+rumore a valle) → ADC → RAW
+  const hB = 34, yc = y + 24 + hB / 2, pad = 10, inner = w - 2 * pad;
+  const xs = [0, 0.2, 0.44, 0.73].map((f) => pad + f * inner), bw = inner * 0.15;
+  box(g, xs[0], yc - hB / 2, bw, hB, "pozzetto", `${fmtN(FWC)} e⁻`);
+  // amplificatore: triangolo
+  const ax = xs[1] + inner * 0.06, aw = inner * 0.12;
+  g.fillStyle = "#fff"; g.strokeStyle = S.iso > 100 ? "#910900" : "#1d1d1f"; g.lineWidth = S.iso > 100 ? 2 : 1.2;
+  g.beginPath(); g.moveTo(ax, yc - hB / 2 - 4); g.lineTo(ax + aw, yc); g.lineTo(ax, yc + hB / 2 + 4); g.closePath(); g.fill(); g.stroke();
+  g.fillStyle = S.iso > 100 ? "#910900" : "#1d1d1f"; g.font = font(12, true); g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(`×${G()}`, ax + aw * 0.38, yc);
+  g.font = font(10); g.fillStyle = "#77777c"; g.textBaseline = "top"; g.fillText(`ISO ${S.iso}`, ax + aw * 0.4, yc + hB / 2 + 7);
+  box(g, xs[2] + inner * 0.06, yc - hB / 2, bw, hB, "ADC", `${BITS} bit`);
+  box(g, xs[3] + inner * 0.06, yc - hB / 2, inner - (xs[3] + inner * 0.06 - pad), hB, "RAW", `0 … ${fmtN(L)}`);
+  arrow(g, xs[0] + bw, ax, yc);
+  arrow(g, ax + aw, xs[2] + inner * 0.06, yc);
+  arrow(g, xs[2] + inner * 0.06 + bw, xs[3] + inner * 0.06, yc);
+  noiseIn(g, (xs[0] + bw + ax) / 2, y, yc, `+${fmt(PRE)} e⁻`);
+  noiseIn(g, (ax + aw + xs[2] + inner * 0.06) / 2, y, yc, `+${fmt(POST / G())} e⁻`);
+  g.font = font(9); g.fillStyle = "#77777c"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.fillText("a monte", (xs[0] + bw + ax) / 2, y - 1);
+  g.fillText("a valle (÷ guadagno)", (ax + aw + xs[2] + inner * 0.06) / 2, y - 1);
+}
+
+// barra orizzontale nello spazio della scena: da e⁻ = lo a e⁻ = hi
+function rangeBar(g, x0, x1, y, h, lo, hi, clipAt, label) {
+  const xe = (e) => x0 + (1 + (Math.log2(e / FWC) - S.light) / STOPS) * (x1 - x0);
+  const a = Math.max(x0, xe(lo)), b = Math.min(x1, xe(hi));
+  g.fillStyle = "#f0f0f2"; g.fillRect(x0, y, x1 - x0, h);
+  if (b > a) { g.fillStyle = "#55555a"; g.fillRect(a, y, b - a, h); }
+  if (clipAt && xe(clipAt) < x1) {                                  // luci perse: tratteggio rosso dal fondo scala al pozzetto pieno
+    const c0 = Math.max(x0, xe(clipAt)), c1 = Math.min(x1, xe(FWC));
+    if (c1 > c0) {
+      g.save(); g.beginPath(); g.rect(c0, y, c1 - c0, h); g.clip(); g.strokeStyle = "#910900"; g.lineWidth = 1;
+      for (let s = c0 - h; s < c1; s += 4) { g.beginPath(); g.moveTo(s, y + h); g.lineTo(s + h, y); g.stroke(); }
+      g.restore();
+    }
+  }
+  g.strokeStyle = "#1d1d1f"; g.lineWidth = 1; g.strokeRect(x0 + 0.5, y + 0.5, x1 - x0 - 1, h - 1);
+  g.font = font(10.5); g.fillStyle = "#1d1d1f"; g.textAlign = "left"; g.textBaseline = "bottom"; g.fillText(label, x0, y - 2);
+}
+
+function strip(g, x0, x1, y, h, inCamera) {
+  const { dpr } = C, W = Math.round((x1 - x0) * dpr), H = Math.round(h * dpr), img = g.createImageData(W, H), gain = G();
+  for (let i = 0; i < W; i++) {
+    const e = eAt(i / (W - 1)), sh = Math.sqrt(e);
+    for (let j = 0; j < H; j++) {
+      const k = (i % NW) * NH + (j % NH);
+      const en = Math.min(FWC, Math.max(0, e + sh * Z[0][k] + PRE * Z[1][k]));
+      let out;
+      if (inCamera) out = Math.max(0, Math.min(L, Math.round((gain * en + POST * Z[2][k]) / EPS))) / L;
+      else out = Math.min(1, (Math.max(0, Math.min(L, Math.round((en + POST * Z[2][k]) / EPS))) * gain) / L);
+      // ombre schiarite: 12 stop visibili, ogni stop lo stesso passo di grigio
+      const v = out <= 0 ? 0 : Math.max(0, Math.min(1, (Math.log2(out) + 12) / 12)), p = (j * W + i) * 4;
+      img.data[p] = img.data[p + 1] = img.data[p + 2] = Math.round(255 * v); img.data[p + 3] = 255;
+    }
+  }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(img, Math.round(x0 * dpr), Math.round(y * dpr)); g.restore();
+  g.strokeStyle = "#1d1d1f"; g.lineWidth = 1; g.strokeRect(x0 + 0.5, y + 0.5, x1 - x0 - 1, h - 1);
+}
+
+function draw() {
+  if (!C) return;
+  const { g, w, h } = C;
+  g.clearRect(0, 0, w, h);
+  const x0 = 10, x1 = w - 10, gain = G();
+  chain(g, w, 14);
+  // spazio verticale restante: 3 barre + 2 strisce
+  const top = 104, bh = 9, sh = Math.max(40, (h - top - 3 * bh - 44 - 24) / 2);
+  let y = top;
+  rangeBar(g, x0, x1, y, bh, PRE, FWC, 0, `pozzetto: da ${fmt(PRE)} e⁻ (rumore a monte) a ${fmtN(FWC)} e⁻`); y += bh + 18;
+  rangeBar(g, x0, x1, y, bh, readNoise(gain), fullScale(), fullScale(),
+    `ISO ${S.iso} in camera: ${fmtN(fullScale())} e⁻ / ${fmt(readNoise(gain))} e⁻ = ${fmt(dr(gain))} stop${S.light + Math.log2(gain) > 0 ? " · luci perse ▨" : ""}`); y += bh + 4;
+  strip(g, x0, x1, y, sh, true); y += sh + 18;
+  rangeBar(g, x0, x1, y, bh, readNoise(1), FWC, 0,
+    `ISO 100${gain > 1 ? `, schiarita di ${sEV(Math.log2(gain))} in post` : ""}: ${fmtN(FWC)} e⁻ / ${fmt(readNoise(1))} e⁻ = ${fmt(dr(1))} stop`); y += bh + 4;
+  strip(g, x0, x1, y, sh, false); y += sh;
+  // tacche degli stop di scena
+  g.fillStyle = "#99999e"; for (let s = 0; s <= STOPS; s++) g.fillRect(x0 + (s / STOPS) * (x1 - x0), y, 1, 4);
+  g.font = font(10); g.textAlign = "center"; g.textBaseline = "top"; g.fillStyle = "#77777c";
+  g.fillText(`scena di ${STOPS} stop, ombre fortemente schiarite`, (x0 + x1) / 2, y + 5);
+
+  document.getElementById("lo").textContent = sEV(S.light);
+  const out = S.light + Math.log2(gain);
+  document.getElementById("read").innerHTML = `luce ${sEV(S.light)} · ISO ${S.iso} ${sEV(Math.log2(gain))} → immagine <b>${sEV(out)}</b>${out > 0 ? " (sovraesposta)" : out < 0 ? " (sottoesposta)" : ""} · il rumore lo decide la <b>luce</b>`;
+}
+
+// ---------- controlli ----------
+const isoEl = document.getElementById("iso");
+isoEl.innerHTML = ISOS.map((v) => `<button data-v="${v}">${v}</button>`).join("");
+const sync = () => {
+  isoEl.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.v === S.iso)));
+  document.getElementById("light").value = S.light;
+};
+const autoIso = () => { if (S.auto) S.iso = Math.min(6400, Math.max(100, 100 * 2 ** -S.light)); };
+isoEl.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S.iso = +b.dataset.v; S.auto = false; document.getElementById("auto").checked = false; sync(); draw(); });
+document.getElementById("light").addEventListener("input", (e) => { S.light = +e.target.value; autoIso(); sync(); draw(); });
+document.getElementById("auto").addEventListener("change", (e) => { S.auto = e.target.checked; autoIso(); sync(); draw(); });
+new ResizeObserver(() => { resize(); draw(); }).observe(document.querySelector(".app"));
+sync();
+document.fonts?.ready.then(draw);
+</script>
+</body>
+</html>

@@ -425,12 +425,13 @@ Paolo Bosetti
 <section id="lo-spazio-colore-cie" class="slide level2">
 <h2>Lo spazio-colore CIE</h2>
 <div class="columns">
-<div class="column">
+<div class="column smaller">
 <p>Lo spazio colore CIE rappresenta cioè le intensità di tre componenti <em>estreme</em> corrispondenti a:</p>
 <ul>
-<li><span class="math inline">\(X\)</span>: <span class="bred">rosso-viola</span> ipersaturo, con due lunghezze d’onda a 450&nbsp;nm e 600&nbsp;nm</li>
-<li><span class="math inline">\(Y\)</span>: <span class="bgreen">verde</span> ipersaturo, a 520&nbsp;nm</li>
-<li><span class="math inline">\(Z\)</span>: <span class="bblue">blu</span> ipersaturo, a 477&nbsp;nm</li>
+<li><span class="math inline">\(X\)</span>, <span class="math inline">\(Y\)</span>, <span class="math inline">\(Z\)</span> sono primari <strong>immaginari</strong>: nessuna luce reale li produce, scelti perché ogni colore visibile abbia coordinate positive</li>
+<li><span class="math inline">\(X\)</span>: tendente al <span class="bred">rosso-viola</span>; la sua curva di sensibilità ha due picchi, a circa 445 e 600&nbsp;nm</li>
+<li><span class="math inline">\(Y\)</span>: tendente al <span class="bgreen">verde</span>; coincide con la <strong>luminanza</strong> (sensibilità dell’occhio, picco a 555&nbsp;nm)</li>
+<li><span class="math inline">\(Z\)</span>: tendente al <span class="bblue">blu</span>; picco a circa 445&nbsp;nm</li>
 </ul>
 <p>Per rappresentarli su un <strong>piano 2-D</strong> si può usare la sezione del cubo con <strong>intensità complessiva uniforme e uguale a 1</strong></p>
 </div><div class="column">
@@ -477,7 +478,7 @@ Paolo Bosetti
 <li>Il punto marcato <em>D65</em> è detto <strong>illuminante CIE</strong> e corrisponde al bianco percepito dalla radiazione riflessa da una superficie bianca illuminata da luce diurna media</li>
 <li>Il contorno a campana riporta i <strong>colori spettrali</strong> (dall’indaco al rosso)</li>
 <li>Il segmento in basso riporta i <strong>colori non-spettrali</strong> (<em>porpore</em>)</li>
-<li>Tutti i colori sul piano CIE hanno la stessa <strong>luminanza</strong>, mentre la saturazione cresce da D65 verso il bordo</li>
+<li>I colori sul piano CIE hanno la stessa <strong>intensità complessiva</strong> <span class="math inline">\(X+Y+Z\)</span>, non la stessa luminanza (che è <span class="math inline">\(Y\)</span>): il piano separa la <strong>cromaticità</strong> <span class="math inline">\((x, y)\)</span> dalla luminosità, e la saturazione cresce da D65 verso il bordo</li>
 <li>Quindi posso rappresentare lo stesso spazio colore anche come <em>hue</em>, <em>saturation</em>, <em>luminance</em> (<strong>HSL</strong>), cioè <em>tinta</em>, <em>saturazione</em> e <em>luminanza</em></li>
 </ul>
 <div class="callout callout-warning callout-titled callout-style-default">
@@ -768,6 +769,39 @@ Paolo Bosetti
 </div>
 </div></div>
 </section>
+<section id="profondità-di-colore-e-gamma-dinamica" class="slide level2">
+<h2>Profondità di colore e gamma dinamica</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Ogni fotosito è un <strong>pozzetto</strong> che raccoglie elettroni fino alla sua <strong>capacità</strong> (<em>full-well</em>): oltre, <strong>satura</strong> e le luci sono perse</li>
+<li>Sul fondo c’è il <strong>rumore di lettura</strong> (pochi e⁻): sotto quel livello il segnale non si distingue</li>
+<li><strong>Gamma dinamica</strong> = <span class="math inline">\(\log_2(\text{capacità}/\text{rumore})\)</span> in stop: pixel più grandi → pozzetti più profondi → più stop</li>
+<li>L’<strong>ADC</strong> converte la carica in un numero a <span class="math inline">\(N\)</span> bit: <span class="math inline">\(2^N\)</span> livelli (8 bit = 256, 14 bit = 16 384)</li>
+<li>La risposta è lineare: lo stop più chiaro usa <strong>metà</strong> dei livelli, ogni stop sotto la metà del precedente → con pochi bit le ombre hanno pochi livelli (<strong>posterizzazione</strong>) o diventano nere</li>
+<li>Servono almeno tanti bit quanti stop: ~14 bit per ~14 stop</li>
+</ul>
+</div><div class="column">
+<iframe src="../images/dynrange.html" title="Pozzetto, rumore e bit dell'ADC" width="100%" height="560" style="border:0">
+</iframe>
+</div></div>
+</section>
+<section id="iso-e-sensibilità" class="slide level2">
+<h2>ISO e sensibilità</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Gli ISO non cambiano la sensibilità del sensore: sono il <strong>guadagno</strong> di un amplificatore tra pozzetto e ADC</li>
+<li>Raddoppiando gli ISO l’ADC va a fondo scala con <strong>metà</strong> degli elettroni: si perde uno stop di <strong>luci</strong> e la gamma dinamica cala</li>
+<li>Il rumore dipende soprattutto dalla <strong>luce raccolta</strong> (rumore fotonico, <span class="math inline">\(\sqrt{N}\)</span>): con poca luce l’immagine è rumorosa a qualunque ISO</li>
+<li>Il guadagno riduce solo il rumore aggiunto <strong>a valle</strong>: alzare gli ISO è meglio che schiarire in post, ma di poco (sensori quasi <em>ISO-invarianti</em>)</li>
+<li>Quindi: raccogli più luce possibile (tempo, diaframma) e usa gli ISO solo per la luminosità finale</li>
+</ul>
+</div><div class="column">
+<iframe src="../images/iso.html" title="ISO: guadagno tra pozzetto e ADC" width="100%" height="560" style="border:0">
+</iframe>
+</div></div>
+</section>
 <section id="interpolazione-o-sviluppo-raw" class="slide level2">
 <h2>Interpolazione, o “sviluppo RAW”</h2>
 <div class="columns">
@@ -780,15 +814,6 @@ Paolo Bosetti
 </figure>
 </div>
 </div></div>
-</section>
-<section id="profindità-di-colore-bit" class="slide level2">
-<h2>Profindità di colore (bit)</h2>
-</section>
-<section id="gamma-dinamica" class="slide level2">
-<h2>Gamma dinamica</h2>
-</section>
-<section id="iso-e-sensibilità" class="slide level2">
-<h2>ISO e sensibilità</h2>
 </section>
 <section id="formati-raw" class="slide level2">
 <h2>Formati RAW</h2>

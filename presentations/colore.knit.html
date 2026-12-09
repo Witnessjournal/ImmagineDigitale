@@ -37,7 +37,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-bd69423b9bea120c8def6b967dd27540.css">
+  <link rel="stylesheet" href="../site_libs/revealjs/dist/theme/quarto-84564fa42f86e24081f4c95a8e370636.css">
   <link href="../site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="../site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -369,8 +369,8 @@ Paolo Bosetti
 <ul>
 <li>Nella pittura (e nella stampa) i pigmenti <strong>assorbono</strong> componenti dello spettro:
 <ul>
-<li><strong>nessun pigmento = nero</strong></li>
-<li><strong>tutti i pigmenti = bianco</strong></li>
+<li><strong>nessun pigmento = bianco</strong></li>
+<li><strong>tutti i pigmenti = nero</strong></li>
 </ul></li>
 <li>Si usano tre primari (rosso-giallo-blu RBY, oppure ciano-magenta-giallo CYMK)</li>
 <li>I colori secondari sono quelli opposti ai primari</li>
@@ -425,12 +425,13 @@ Paolo Bosetti
 <section id="lo-spazio-colore-cie" class="slide level2">
 <h2>Lo spazio-colore CIE</h2>
 <div class="columns">
-<div class="column">
+<div class="column smaller">
 <p>Lo spazio colore CIE rappresenta cioè le intensità di tre componenti <em>estreme</em> corrispondenti a:</p>
 <ul>
-<li><span class="math inline">\(X\)</span>: <span class="bred">rosso-viola</span> ipersaturo, con due lunghezze d’onda a 450&nbsp;nm e 600&nbsp;nm</li>
-<li><span class="math inline">\(Y\)</span>: <span class="bgreen">verde</span> ipersaturo, a 520&nbsp;nm</li>
-<li><span class="math inline">\(Z\)</span>: <span class="bblue">blu</span> ipersaturo, a 477&nbsp;nm</li>
+<li><span class="math inline">\(X\)</span>, <span class="math inline">\(Y\)</span>, <span class="math inline">\(Z\)</span> sono primari <strong>immaginari</strong>: nessuna luce reale li produce, scelti perché ogni colore visibile abbia coordinate positive</li>
+<li><span class="math inline">\(X\)</span>: tendente al <span class="bred">rosso-viola</span>; la sua curva di sensibilità ha due picchi, a circa 445 e 600&nbsp;nm</li>
+<li><span class="math inline">\(Y\)</span>: tendente al <span class="bgreen">verde</span>; coincide con la <strong>luminanza</strong> (sensibilità dell’occhio, picco a 555&nbsp;nm)</li>
+<li><span class="math inline">\(Z\)</span>: tendente al <span class="bblue">blu</span>; picco a circa 445&nbsp;nm</li>
 </ul>
 <p>Per rappresentarli su un <strong>piano 2-D</strong> si può usare la sezione del cubo con <strong>intensità complessiva uniforme e uguale a 1</strong></p>
 </div><div class="column">
@@ -477,7 +478,7 @@ Paolo Bosetti
 <li>Il punto marcato <em>D65</em> è detto <strong>illuminante CIE</strong> e corrisponde al bianco percepito dalla radiazione riflessa da una superficie bianca illuminata da luce diurna media</li>
 <li>Il contorno a campana riporta i <strong>colori spettrali</strong> (dall’indaco al rosso)</li>
 <li>Il segmento in basso riporta i <strong>colori non-spettrali</strong> (<em>porpore</em>)</li>
-<li>Tutti i colori sul piano CIE hanno la stessa <strong>luminanza</strong>, mentre la saturazione cresce da D65 verso il bordo</li>
+<li>I colori sul piano CIE hanno la stessa <strong>intensità complessiva</strong> <span class="math inline">\(X+Y+Z\)</span>, non la stessa luminanza (che è <span class="math inline">\(Y\)</span>): il piano separa la <strong>cromaticità</strong> <span class="math inline">\((x, y)\)</span> dalla luminosità, e la saturazione cresce da D65 verso il bordo</li>
 <li>Quindi posso rappresentare lo stesso spazio colore anche come <em>hue</em>, <em>saturation</em>, <em>luminance</em> (<strong>HSL</strong>), cioè <em>tinta</em>, <em>saturazione</em> e <em>luminanza</em></li>
 </ul>
 <div class="callout callout-warning callout-titled callout-style-default">
@@ -658,13 +659,37 @@ Paolo Bosetti
 <h2>Com’è fatto un sensore (CMOS)</h2>
 <div class="columns">
 <div class="column">
-<p>Fotositi</p>
+<ul>
+<li>Un sensore d’immagine è una matrice di elementi sensibili alla luce</li>
+<li>Ogni elemento è chiamato <strong>fotosito</strong> (<em>sensel</em>)</li>
+<li>Ogni elemento fornisce una carica elettrica proporzionale al conteggio di fotoni che lo colpiscono</li>
+<li>È utile la <strong>metafora del secchio sotto la pioggia</strong></li>
+<li>Ogni fotosito (come un secchio) è caratterizzato da una <strong>capacità massima</strong> (profondità) e da una <strong>sensibilità</strong> (area)</li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>BSI vs.&nbsp;FSI</strong></p>
+</div>
+<div class="callout-content">
+<p>Sensori BSI hanno maggiore sensibilità (sezione specifica)</p>
+</div>
+</div>
+</div>
 </div><div class="column">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/fotosite.png" width="400"></p>
-<figcaption>Fotosito CMOS</figcaption>
-</figure>
+<div class="panel-tabset">
+<ul id="tabset-1" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-1-1">Illuminazione frontale (FSI)</a></li><li><a href="#tabset-1-2">Retroilluminato (BSI)</a></li></ul>
+<div class="tab-content">
+<div id="tabset-1-1">
+<p><img data-src="../images/photosite-fsi.svg" style="width:100.0%" alt="Sezione di tre fotositi CMOS a illuminazione frontale: la luce attraversa le interconnessioni metalliche prima di raggiungere il fotodiodo"></p>
+</div>
+<div id="tabset-1-2">
+<p><img data-src="../images/photosite-bsi.svg" style="width:100.0%" alt="Sezione di tre fotositi CMOS retroilluminati: il fotodiodo è subito sotto il filtro, le interconnessioni sono dietro"></p>
+</div>
+</div>
 </div>
 </div></div>
 </section>
@@ -672,21 +697,36 @@ Paolo Bosetti
 <h2>Com’è fatto un sensore (CMOS)</h2>
 <div class="columns">
 <div class="column">
-<p>Color Filter Array</p>
+<p>Estrarre i colori: <em>Color Filter Array</em></p>
+<ul>
+<li>Un fotosito conta i fotoni <strong>indipendentemente</strong> dalla loro lunghezza d’onda (colore)</li>
+<li>Per ricostruire il colore si usa il trucco dell’occhio umano:
+<ul>
+<li>si usano fotositi che filtrano i tre colori RGB</li>
+<li>l’alternanza dei filtri segue uno schema con la metà dei fotositi sensibile al <span class="bgreen">verde</span>, 1/4 al <span class="bred">rosso</span> e 1/4 al <span class="bblue">blu</span></li>
+<li>sono più o meno lo stesso rapporto tra i coni dell’occhio umano</li>
+</ul></li>
+</ul>
 </div><div class="column">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/cfa.png" width="400"></p>
-<figcaption>CFA</figcaption>
-</figure>
-</div>
+<p><img data-src="../images/cfa.svg" style="width:100.0%" alt="Filtri R, G e B sopra tre fotositi: ciascuno lascia passare un solo colore; sotto, le posizioni di ogni colore nel mosaico di Bayer"></p>
 </div></div>
 </section>
 <section id="color-filter-array-cfa" class="slide level2">
 <h2><em>Color Filter Array</em> (CFA)</h2>
 <div class="columns">
 <div class="column">
-<p>Bayer o X-Trans</p>
+<p>CFA Bayer o X-Trans?</p>
+<ul>
+<li>La maggior parte delle macchine fotografiche ha sensori con reticolo <strong>Bayer</strong></li>
+<li>Le camere Fujifilm (APS-C serie X) hanno il reticolo <strong>X-Trans</strong>
+<ul>
+<li>stesso rapporto tra i tre colori 2:1:1</li>
+<li>meno sensibilità agli artefatti di tipo <strong>aliasing</strong></li>
+<li>non richiedo il <strong>filtro anitaliasing</strong></li>
+<li>a pari condizioni danno un’immagine più nitida</li>
+<li>a basse risoluzioni possono dare artefatti su superfici particolari (rocce)</li>
+</ul></li>
+</ul>
 </div><div class="column">
 <div class="quarto-figure quarto-figure-center">
 <figure>
@@ -694,6 +734,56 @@ Paolo Bosetti
 <figcaption>CFA Bayer (sx) e X-Trans (dx)</figcaption>
 </figure>
 </div>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Nota</strong></p>
+</div>
+<div class="callout-content">
+<p>Esistono ancche i sensori <strong>Foveon</strong> (Sigma) che non hanno una CFA, ma tre fotositi uno sopra l’altro.</p>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="filtro-antialiasing" class="slide level2">
+<h2>Filtro <em>antialiasing</em></h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Il sensore <strong>campiona</strong> l’immagine: un valore per pixel</li>
+<li>Un dettaglio più fine di <strong>2 pixel per ciclo</strong> (limite di <em>Nyquist</em>) non può essere registrato correttamente</li>
+<li>Peggio: i campioni coincidono con quelli di una struttura <strong>falsa e più grossolana</strong> (<em>alias</em>), che compare nell’immagine come <strong>moiré</strong> (tessuti, griglie, piume, schermi)</li>
+<li>Il moiré non si può togliere in postproduzione: non si sa più quale fosse la struttura vera</li>
+<li>Il <strong>filtro antialiasing</strong> (<em>optical low-pass filter</em>, OLPF) davanti al sensore sdoppia ogni punto di luce sui pixel vicini: elimina il dettaglio troppo fine <strong>prima</strong> del campionamento</li>
+<li>Il prezzo è una leggera perdita di <strong>nitidezza</strong>: per questo molte camere ad alta risoluzione ne fanno a meno, e il reticolo X-Trans lo rende meno necessario</li>
+</ul>
+</div><div class="column">
+<div class="quarto-figure quarto-figure-center">
+<figure>
+<p><img data-src="../images/aliasing.svg" class="quarto-figure quarto-figure-center" style="width:96.0%" alt="Aliasing: una struttura più fine di 2 pixel campionata dai pixel produce una struttura falsa più lenta; il filtro antialiasing sdoppia ogni punto su pixel vicini e attenua il moiré su una lastra a zone"></p>
+</figure>
+</div>
+</div></div>
+</section>
+<section id="profondità-di-colore-e-gamma-dinamica" class="slide level2">
+<h2>Profondità di colore e gamma dinamica</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Ogni fotosito è un <strong>pozzetto</strong> che raccoglie elettroni fino alla sua <strong>capacità</strong> (<em>full-well</em>): oltre, <strong>satura</strong> e le luci sono perse</li>
+<li>Sul fondo c’è il <strong>rumore di lettura</strong> (pochi e⁻): sotto quel livello il segnale non si distingue</li>
+<li><strong>Gamma dinamica</strong> = <span class="math inline">\(\log_2(\text{capacità}/\text{rumore})\)</span> in stop: pixel più grandi → pozzetti più profondi → più stop</li>
+<li>L’<strong>ADC</strong> converte la carica in un numero a <span class="math inline">\(N\)</span> bit: <span class="math inline">\(2^N\)</span> livelli (8 bit = 256, 14 bit = 16 384)</li>
+<li>La risposta è lineare: lo stop più chiaro usa <strong>metà</strong> dei livelli, ogni stop sotto la metà del precedente → con pochi bit le ombre hanno pochi livelli (<strong>posterizzazione</strong>) o diventano nere</li>
+<li>Servono almeno tanti bit quanti stop: ~14 bit per ~14 stop</li>
+</ul>
+</div><div class="column">
+<iframe src="../images/dynrange.html" title="Pozzetto, rumore e bit dell'ADC" width="100%" height="560" style="border:0">
+</iframe>
 </div></div>
 </section>
 <section id="interpolazione-o-sviluppo-raw" class="slide level2">
@@ -708,9 +798,6 @@ Paolo Bosetti
 </figure>
 </div>
 </div></div>
-</section>
-<section id="profindità-di-colore-bit" class="slide level2">
-<h2>Profindità di colore (bit)</h2>
 </section>
 <section id="gamma-dinamica" class="slide level2">
 <h2>Gamma dinamica</h2>

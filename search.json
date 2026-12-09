@@ -74,7 +74,7 @@
     "href": "presentations/colore.html#lo-spazio-colore-cie",
     "title": "L’immagine fotografica",
     "section": "Lo spazio-colore CIE",
-    "text": "Lo spazio-colore CIE\n\n\nLo spazio colore CIE rappresenta cioè le intensità di tre componenti estreme corrispondenti a:\n\n\\(X\\): rosso-viola ipersaturo, con due lunghezze d’onda a 450 nm e 600 nm\n\\(Y\\): verde ipersaturo, a 520 nm\n\\(Z\\): blu ipersaturo, a 477 nm\n\nPer rappresentarli su un piano 2-D si può usare la sezione del cubo con intensità complessiva uniforme e uguale a 1"
+    "text": "Lo spazio-colore CIE\n\n\nLo spazio colore CIE rappresenta cioè le intensità di tre componenti estreme corrispondenti a:\n\n\\(X\\), \\(Y\\), \\(Z\\) sono primari immaginari: nessuna luce reale li produce, scelti perché ogni colore visibile abbia coordinate positive\n\\(X\\): tendente al rosso-viola; la sua curva di sensibilità ha due picchi, a circa 445 e 600 nm\n\\(Y\\): tendente al verde; coincide con la luminanza (sensibilità dell’occhio, picco a 555 nm)\n\\(Z\\): tendente al blu; picco a circa 445 nm\n\nPer rappresentarli su un piano 2-D si può usare la sezione del cubo con intensità complessiva uniforme e uguale a 1"
   },
   {
     "objectID": "presentations/colore.html#gli-spazi-colore-come-sottoinsieme-del-cie",
@@ -88,7 +88,7 @@
     "href": "presentations/colore.html#gli-spazi-colore-come-sottoinsieme-del-cie-1",
     "title": "L’immagine fotografica",
     "section": "Gli spazi colore come sottoinsieme del CIE",
-    "text": "Gli spazi colore come sottoinsieme del CIE\n\n\n\nIl punto marcato D65 è detto illuminante CIE e corrisponde al bianco percepito dalla radiazione riflessa da una superficie bianca illuminata da luce diurna media\nIl contorno a campana riporta i colori spettrali (dall’indaco al rosso)\nIl segmento in basso riporta i colori non-spettrali (porpore)\nTutti i colori sul piano CIE hanno la stessa luminanza, mentre la saturazione cresce da D65 verso il bordo\nQuindi posso rappresentare lo stesso spazio colore anche come hue, saturation, luminance (HSL), cioè tinta, saturazione e luminanza\n\n\n\n\n\n\n\nAvviso\n\n\nConvertire tra spazi colore può comportare modifica percettiva sostanziale di una immagine!\n\n\n\n\n\n\n\nCIE-1931 e altri spazi-colore"
+    "text": "Gli spazi colore come sottoinsieme del CIE\n\n\n\nIl punto marcato D65 è detto illuminante CIE e corrisponde al bianco percepito dalla radiazione riflessa da una superficie bianca illuminata da luce diurna media\nIl contorno a campana riporta i colori spettrali (dall’indaco al rosso)\nIl segmento in basso riporta i colori non-spettrali (porpore)\nI colori sul piano CIE hanno la stessa intensità complessiva \\(X+Y+Z\\), non la stessa luminanza (che è \\(Y\\)): il piano separa la cromaticità \\((x, y)\\) dalla luminosità, e la saturazione cresce da D65 verso il bordo\nQuindi posso rappresentare lo stesso spazio colore anche come hue, saturation, luminance (HSL), cioè tinta, saturazione e luminanza\n\n\n\n\n\n\n\nAvviso\n\n\nConvertire tra spazi colore può comportare modifica percettiva sostanziale di una immagine!\n\n\n\n\n\n\n\nCIE-1931 e altri spazi-colore"
   },
   {
     "objectID": "presentations/colore.html#leffetto-degli-spazi-colore",
@@ -175,32 +175,25 @@
     "text": "Filtro antialiasing\n\n\n\nIl sensore campiona l’immagine: un valore per pixel\nUn dettaglio più fine di 2 pixel per ciclo (limite di Nyquist) non può essere registrato correttamente\nPeggio: i campioni coincidono con quelli di una struttura falsa e più grossolana (alias), che compare nell’immagine come moiré (tessuti, griglie, piume, schermi)\nIl moiré non si può togliere in postproduzione: non si sa più quale fosse la struttura vera\nIl filtro antialiasing (optical low-pass filter, OLPF) davanti al sensore sdoppia ogni punto di luce sui pixel vicini: elimina il dettaglio troppo fine prima del campionamento\nIl prezzo è una leggera perdita di nitidezza: per questo molte camere ad alta risoluzione ne fanno a meno, e il reticolo X-Trans lo rende meno necessario"
   },
   {
-    "objectID": "presentations/colore.html#interpolazione-o-sviluppo-raw",
-    "href": "presentations/colore.html#interpolazione-o-sviluppo-raw",
+    "objectID": "presentations/colore.html#profondità-di-colore-e-gamma-dinamica",
+    "href": "presentations/colore.html#profondità-di-colore-e-gamma-dinamica",
     "title": "L’immagine fotografica",
-    "section": "Interpolazione, o “sviluppo RAW”",
-    "text": "Interpolazione, o “sviluppo RAW”\n\n\nleft"
-  },
-  {
-    "objectID": "presentations/colore.html#profindità-di-colore-bit",
-    "href": "presentations/colore.html#profindità-di-colore-bit",
-    "title": "L’immagine fotografica",
-    "section": "Profindità di colore (bit)",
-    "text": "Profindità di colore (bit)"
-  },
-  {
-    "objectID": "presentations/colore.html#gamma-dinamica",
-    "href": "presentations/colore.html#gamma-dinamica",
-    "title": "L’immagine fotografica",
-    "section": "Gamma dinamica",
-    "text": "Gamma dinamica"
+    "section": "Profondità di colore e gamma dinamica",
+    "text": "Profondità di colore e gamma dinamica\n\n\n\nOgni fotosito è un pozzetto che raccoglie elettroni fino alla sua capacità (full-well): oltre, satura e le luci sono perse\nSul fondo c’è il rumore di lettura (pochi e⁻): sotto quel livello il segnale non si distingue\nGamma dinamica = \\(\\log_2(\\text{capacità}/\\text{rumore})\\) in stop: pixel più grandi → pozzetti più profondi → più stop\nL’ADC converte la carica in un numero a \\(N\\) bit: \\(2^N\\) livelli (8 bit = 256, 14 bit = 16 384)\nLa risposta è lineare: lo stop più chiaro usa metà dei livelli, ogni stop sotto la metà del precedente → con pochi bit le ombre hanno pochi livelli (posterizzazione) o diventano nere\nServono almeno tanti bit quanti stop: ~14 bit per ~14 stop"
   },
   {
     "objectID": "presentations/colore.html#iso-e-sensibilità",
     "href": "presentations/colore.html#iso-e-sensibilità",
     "title": "L’immagine fotografica",
     "section": "ISO e sensibilità",
-    "text": "ISO e sensibilità"
+    "text": "ISO e sensibilità\n\n\n\nGli ISO non cambiano la sensibilità del sensore: sono il guadagno di un amplificatore tra pozzetto e ADC\nRaddoppiando gli ISO l’ADC va a fondo scala con metà degli elettroni: si perde uno stop di luci e la gamma dinamica cala\nIl rumore dipende soprattutto dalla luce raccolta (rumore fotonico, \\(\\sqrt{N}\\)): con poca luce l’immagine è rumorosa a qualunque ISO\nIl guadagno riduce solo il rumore aggiunto a valle: alzare gli ISO è meglio che schiarire in post, ma di poco (sensori quasi ISO-invarianti)\nQuindi: raccogli più luce possibile (tempo, diaframma) e usa gli ISO solo per la luminosità finale"
+  },
+  {
+    "objectID": "presentations/colore.html#interpolazione-o-sviluppo-raw",
+    "href": "presentations/colore.html#interpolazione-o-sviluppo-raw",
+    "title": "L’immagine fotografica",
+    "section": "Interpolazione, o “sviluppo RAW”",
+    "text": "Interpolazione, o “sviluppo RAW”\n\n\nleft"
   },
   {
     "objectID": "presentations/colore.html#formati-raw",

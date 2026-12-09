@@ -25,7 +25,7 @@ input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;ba
 input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:repeating-linear-gradient(-45deg,#bbb 0 2px,#eee 2px 5px) right/calc(100% * 0.4 / 1.4) 100% no-repeat,#e4e4e6}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-5px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
 input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--c);border:2px solid #fff;box-shadow:0 0 0 1px var(--ink)}
-.toggles{grid-column:1/-1;display:flex;gap:22px}
+.toggles{grid-column:1/-1;display:flex;gap:16px;white-space:nowrap}
 .toggle{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none;width:max-content}
 .toggle input{display:none}
 .sw{width:34px;height:18px;border-radius:9px;background:#d4d4d7;position:relative;transition:background .2s}
@@ -70,8 +70,10 @@ input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;bac
       <div class="status" id="status"></div>
     </div>
     <div class="toggles">
-      <label class="toggle" title="Porta il punto sulla sezione X + Y + Z = 1 e mostra la campana CIE 1931"><input type="checkbox" id="plane"><span class="sw"></span>Intensità = 1 &nbsp;<span style="color:var(--mute)">(X + Y + Z = 1)</span></label>
-      <label class="toggle" title="Riscala le intensità di 1/0,329: il bianco del display (D65) passa da Y = 1 al piano X + Y + Z = 1"><input type="checkbox" id="white"><span class="sw"></span>Bianco del display sul piano</label>
+      <label class="toggle" title="Porta il punto sulla sezione X + Y + Z = 1 e mostra la campana CIE 1931"><input type="checkbox" id="plane"><span class="sw"></span>X+Y+Z = 1</label>
+      <label class="toggle" title="Riscala le intensità di 1/0,329: il bianco del display (D65) passa da Y = 1 al piano X + Y + Z = 1"><input type="checkbox" id="white"><span class="sw"></span>D65 bianco</label>
+      <label class="toggle" title="Mostra il piano Y = costante che passa per il punto: la luminanza è la sola Y, non X + Y + Z"><input type="checkbox" id="lum"><span class="sw"></span>Y costante</label>
+      <label class="toggle" title="Campione e marcatore mostrano solo la luminanza Y come grigio: X e Z non la cambiano"><input type="checkbox" id="gray"><span class="sw"></span>Grigio = Y</label>
     </div>
   </div>
 </div>
@@ -85,7 +87,7 @@ const css = (rgb) => `rgb(${rgb.map(enc).join(",")})`;
 const GAIN_PLANE = 1 / Math.max(...toLin([0.3127, 0.3290, 0.3583]));   // ≈ 1/0,329
 let gain = 1;
 const D65 = [0.9505, 1, 1.089];                     // bianco del display con Y = 1
-const displayLin = (p) => toLin(p).map((c) => c * gain);
+const displayLin = (p) => ($("gray").checked ? [p[1], p[1], p[1]] : toLin(p)).map((c) => c * gain);   // in grigio: R = G = B = Y
 const chromaCss = (p) => { const l = toLin(p).map((c) => Math.max(0, c)), m = Math.max(...l) || 1; return css(l.map((c) => c / m)); };   // colore di una cromaticità, schiarito al massimo
 // luogo spettrale CIE 1931 (osservatore 2°), cromaticità x, y ogni 5 nm da 380 a 700 nm
 const LOCUS = [[.1741,.0050],[.1740,.0050],[.1738,.0049],[.1736,.0049],[.1733,.0048],[.1730,.0048],[.1726,.0048],[.1721,.0048],[.1714,.0051],[.1703,.0058],[.1689,.0069],[.1669,.0086],[.1644,.0109],[.1611,.0138],[.1566,.0177],[.1510,.0227],[.1440,.0297],[.1355,.0399],[.1241,.0578],[.1096,.0868],[.0913,.1327],[.0687,.2007],[.0454,.2950],[.0235,.4127],[.0082,.5384],[.0039,.6548],[.0139,.7502],[.0389,.8120],[.0743,.8338],[.1142,.8262],[.1547,.8059],[.1929,.7816],[.2296,.7543],[.2658,.7243],[.3016,.6923],[.3373,.6589],[.3731,.6245],[.4087,.5896],[.4441,.5547],[.4788,.5202],[.5125,.4866],[.5448,.4544],[.5752,.4242],[.6029,.3965],[.6270,.3725],[.6482,.3514],[.6658,.3340],[.6801,.3197],[.6915,.3083],[.7006,.2993],[.7079,.2920],[.7140,.2859],[.7190,.2809],[.7230,.2770],[.7260,.2740],[.7283,.2717],[.7300,.2700],[.7311,.2689],[.7320,.2680],[.7327,.2673],[.7334,.2666],[.7340,.2660],[.7344,.2656],[.7346,.2654],[.7347,.2653]];
@@ -141,7 +143,7 @@ function resize() {
 
 // ---------- stato ----------
 const $ = (id) => document.getElementById(id);
-const sl = ["sX", "sY", "sZ"].map($), out = ["oX", "oY", "oZ"].map($), planeBox = $("plane"), whiteBox = $("white");
+const sl = ["sX", "sY", "sZ"].map($), out = ["oX", "oY", "oZ"].map($), planeBox = $("plane"), whiteBox = $("white"), lumBox = $("lum");
 const S = { t: 0, target: 0 };
 const fmt = (v, d = 2) => v.toFixed(d).replace(".", ",").replace("-", "−");
 const raw = () => sl.map((s) => +s.value);
@@ -196,6 +198,12 @@ function whiteMark(p) {
   ctx.fillStyle = "#fff"; ctx.fill(); ctx.strokeStyle = "#1d1d1f"; ctx.lineWidth = 1.2; ctx.stroke();
   ctx.font = '400 10px "Roboto Condensed",sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "top"; ctx.fillStyle = "#1d1d1f";
   ctx.lineWidth = 3; ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.strokeText("D65", a[0], a[1] + 8); ctx.fillText("D65", a[0], a[1] + 8);
+}
+function drawLum(y) {
+  const q = [[0, y, 0], [1.2, y, 0], [1.2, y, 1.2], [0, y, 1.2]];
+  poly(q, "#f2c230", null, 0.16);
+  poly(q, null, "#b8901a", 0.9, 1);
+  text([1.26, y, 1.26], `Y = ${fmt(y)}`, { size: 11, bold: true, color: "#8a6a10", align: "left" });
 }
 function drawPlane(t) {
   const T = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
@@ -262,8 +270,15 @@ function draw() {
   const back = items.filter((it) => t === 0 || it.side * camSide < 0).sort((a, b) => b.z - a.z);
   const front = items.filter((it) => t > 0 && it.side * camSide >= 0).sort((a, b) => b.z - a.z);
   back.forEach((it) => it.draw());
+  // shortcut: il piano della luminanza è semitrasparente e dipinto prima del triangolo, senza ordinamento esatto fra i due piani
+  if (lumBox.checked) drawLum(p[1]);
   if (t > 0) drawPlane(t);
   front.forEach((it) => it.draw());
+  if (lumBox.checked && t > 0 && p[1] < 1) {
+    // sul triangolo i colori con questa luminanza stanno su un solo segmento: X + Z = 1 − Y
+    line([1 - p[1], p[1], 0], [0, p[1], 1 - p[1]], { color: "#1d1d1f", width: 2.5 });
+    line([1 - p[1], p[1], 0], [0, p[1], 1 - p[1]], { color: "#f2c230", width: 1.2 });
+  }
   marker(p, col);
 
   // lettura
@@ -315,6 +330,8 @@ sl.forEach((s, i) => s.addEventListener("input", () => { out[i].textContent = fm
 sl.forEach((s, i) => (out[i].textContent = fmt(+s.value)));
 planeBox.addEventListener("change", () => { S.target = planeBox.checked ? 1 : 0; animate(); });
 whiteBox.addEventListener("change", () => { gain = whiteBox.checked ? GAIN_PLANE : 1; draw(); });
+lumBox.addEventListener("change", draw);
+$("gray").addEventListener("change", draw);
 let drag = null;
 view.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, yaw: cam.yaw, pitch: cam.pitch }; view.setPointerCapture(e.pointerId); });
 view.addEventListener("pointermove", (e) => {

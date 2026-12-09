@@ -193,7 +193,21 @@
     "href": "presentations/colore.html#interpolazione-o-sviluppo-raw",
     "title": "L’immagine fotografica",
     "section": "Interpolazione, o “sviluppo RAW”",
-    "text": "Interpolazione, o “sviluppo RAW”\n\n\nleft"
+    "text": "Interpolazione, o “sviluppo RAW”\n\n\nIl sensore raccoglie quindi un numero da \\(0-2^n\\) per ogni fotosito, ma i fotositi raccolgono colori diversi in posizioni diverse: come ottenere i pixel?\n\nPer ogni posizione di fotosito è necessario ricostruire le informazioni dei due colori mancanti dai valori dei fotositi adiacenti\nQuesta procedura si chiama interpolazione\nViene effettuata:\n\ndalla camera, durante la creazione del file JPEG\nda un sw di postproduzione durante la fase di sviluppo di un file RAW"
+  },
+  {
+    "objectID": "presentations/colore.html#dai-fotositi-ai-pixel",
+    "href": "presentations/colore.html#dai-fotositi-ai-pixel",
+    "title": "L’immagine fotografica",
+    "section": "Dai fotositi ai pixel",
+    "text": "Dai fotositi ai pixel\n\n\nFacciamo un esempio: partiamo da un’immagine completa, estraiamo una linea di pixel a altezza 200\n\nquesta riga contiene i tre colori per ogni pixel\nper ogni pixel estraiamo solo il colore che avrebbe il corrispondente fotosito secondo la sequenza X-Trans: –GBRGRB–\n\n\n\n\n\n\n\nNota\n\n\nUsiamo il reticolo X-Trans incece che Bayer per semplicità: lavorando su un’unica linea di pixel, il reticolo Bayer non ha mai tutti e tre i colori, mentre X-Trans sì.\n\n\n\n\n\nImmagineSezione h=200Dettaglio"
+  },
+  {
+    "objectID": "presentations/colore.html#dai-fotositi-ai-pixel-1",
+    "href": "presentations/colore.html#dai-fotositi-ai-pixel-1",
+    "title": "L’immagine fotografica",
+    "section": "Dai fotositi ai pixel",
+    "text": "Dai fotositi ai pixel\n\n\n\nI cerchi 🔴🟢🔵 rappresentano i colori effettivamente disponibili\nLe linee rappresentano i valori interpolati sui pixel adiacenti\nLe barre rappresentano l’immagine “reale”\n\nAlgoritmi di interpolazione più o meno sofisticati producono risultati leggermente diversi soprattutto in prossimità di transizioni brusche.\n\n\n\n\n\n\nAttenzione\n\n\nQuesta è una semplificazione che considera soltanto una dimensione (righe). In realtà l’interpolazione prende in considerazione l’intera griglia di valori (righe e colonne)"
   },
   {
     "objectID": "presentations/colore.html#formati-raw",

@@ -806,12 +806,119 @@ Paolo Bosetti
 <h2>Interpolazione, o “sviluppo RAW”</h2>
 <div class="columns">
 <div class="column">
-<p>left</p>
+<p>Il sensore raccoglie quindi un numero da <span class="math inline">\(0-2^n\)</span> per ogni fotosito, ma i fotositi raccolgono colori diversi in posizioni diverse: come ottenere i <strong>pixel</strong>?</p>
+<ul>
+<li>Per ogni posizione di fotosito è necessario <strong>ricostruire</strong> le informazioni dei due colori mancanti dai valori dei fotositi adiacenti</li>
+<li>Questa procedura si chiama <strong>interpolazione</strong></li>
+<li>Viene effettuata:
+<ul>
+<li>dalla camera, durante la creazione del file JPEG</li>
+<li>da un sw di postproduzione durante la fase di <strong>sviluppo</strong> di un file RAW</li>
+</ul></li>
+</ul>
 </div><div class="column">
 <div class="quarto-figure quarto-figure-center">
 <figure>
 <p><img data-src="../images/xtrans-3.png" class="quarto-figure quarto-figure-center" width="400"></p>
 </figure>
+</div>
+</div></div>
+</section>
+<section id="dai-fotositi-ai-pixel" class="slide level2">
+<h2>Dai fotositi ai pixel</h2>
+<div class="columns">
+<div class="column">
+<p>Facciamo un esempio: partiamo da un’immagine completa, estraiamo una linea di pixel a altezza 200</p>
+<ul>
+<li>questa riga contiene i tre colori per ogni pixel</li>
+<li>per ogni pixel estraiamo solo il colore che avrebbe il corrispondente fotosito secondo la sequenza X-Trans: –<span class="bgreen">G</span><span class="bblue">B</span><span class="bred">R</span><span class="bgreen">G</span><span class="bred">R</span><span class="bblue">B</span>–</li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Nota</strong></p>
+</div>
+<div class="callout-content">
+<p>Usiamo il reticolo X-Trans incece che Bayer per semplicità: lavorando su un’unica linea di pixel, il reticolo Bayer non ha mai tutti e tre i colori, mentre X-Trans sì.</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="panel-tabset">
+<ul id="tabset-2" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-2-1">Immagine</a></li><li><a href="#tabset-2-2">Sezione <code>h=200</code></a></li><li><a href="#tabset-2-3">Dettaglio</a></li></ul>
+<div class="tab-content">
+<div id="tabset-2-1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-2-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-2-2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-3-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-2-3">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-4-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="dai-fotositi-ai-pixel-1" class="slide level2">
+<h2>Dai fotositi ai pixel</h2>
+<div class="columns">
+<div class="column">
+<ul>
+<li>I cerchi 🔴🟢🔵 rappresentano i colori effettivamente disponibili</li>
+<li>Le linee rappresentano i valori <strong>interpolati</strong> sui pixel adiacenti</li>
+<li>Le barre rappresentano l’immagine “reale”</li>
+</ul>
+<p>Algoritmi di interpolazione più o meno sofisticati producono risultati leggermente diversi soprattutto in prossimità di transizioni brusche.</p>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Attenzione</strong></p>
+</div>
+<div class="callout-content">
+<p>Questa è una <strong>semplificazione</strong> che considera soltanto una dimensione (righe). In realtà l’interpolazione prende in considerazione l’intera griglia di valori (righe e colonne)</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-6-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
 </div>
 </div></div>
 </section>
@@ -842,7 +949,7 @@ Paolo Bosetti
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-1-1.png" width="1500"></p>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-7-1.png" width="1500"></p>
 </figure>
 </div>
 </div>
@@ -968,7 +1075,7 @@ Paolo Bosetti
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-4-1.png" width="1500"></p>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-10-1.png" width="1500"></p>
 </figure>
 </div>
 </div>
@@ -1013,7 +1120,7 @@ Paolo Bosetti
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-5-1.png" width="1500"></p>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-11-1.png" width="1500"></p>
 </figure>
 </div>
 </div>
@@ -1061,7 +1168,7 @@ Paolo Bosetti
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-6-1.png" width="1500"></p>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-12-1.png" width="1500"></p>
 </figure>
 </div>
 </div>

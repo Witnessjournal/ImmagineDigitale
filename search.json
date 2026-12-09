@@ -214,98 +214,105 @@
     "href": "presentations/colore.html#formati-raw",
     "title": "L’immagine fotografica",
     "section": "Formati RAW",
-    "text": "Formati RAW"
+    "text": "Formati RAW\n\n\nIl file RAW contiene i dati grezzi del sensore, non un’immagine:\n\nun solo numero per fotosito, a 12–14 bit, proporzionale alla luce raccolta (risposta lineare)\nnessuna interpolazione, bilanciamento del bianco, curva di contrasto o nitidezza: sono solo istruzioni nei metadati\ni metadati: camera, obiettivo, esposizione, WB al momento dello scatto, schema della CFA, profilo colore\nun’anteprima JPEG incorporata: è quella che vediamo sul display della camera (e su cui è calcolato l’istogramma!)\nformati proprietari (CR3, NEF, ARW, RAF, ORF…) e uno aperto: DNG (Adobe)\n\n\n\n\n\n\n\nNota\n\n\nIl RAW è in effetti un’immagine monocromatica: il colore si ricostruisce in sviluppo, sapendo quale filtro c’era sopra ogni fotosito\n\n\n\n\n\nMosaicoNel fileSviluppato"
   },
   {
     "objectID": "presentations/colore.html#formati-di-output-jpg",
     "href": "presentations/colore.html#formati-di-output-jpg",
     "title": "L’immagine fotografica",
     "section": "Formati di output: JPG",
-    "text": "Formati di output: JPG"
+    "text": "Formati di output: JPG\n\n\n\nÈ un’immagine già sviluppata: interpolazione, WB, contrasto, saturazione e nitidezza sono applicati in modo definitivo\n8 bit per canale: 256 livelli, contro i 4096–16384 del RAW\nCompressione con perdita (lossy), regolata da un parametro di qualità:\n\nsepara luminanza e crominanza, e riduce la risoluzione del colore (chroma subsampling): l’occhio è più sensibile ai dettagli di luminosità che di colore\ndivide l’immagine in blocchi 8×8 e scarta i dettagli più fini\n\nUniversale e leggero: ideale per la consegna finale (web, condivisione)\n\n\n\n\n\n\n\nAvviso\n\n\nOgni nuovo salvataggio JPEG ricomprime: la qualità peggiora a ogni passaggio. Si modifica il RAW (o un TIFF), si esporta in JPEG alla fine\n\n\n\n\n\n\n\n\n\n\n\n\n\nCon qualità bassa compaiono i blocchi 8×8 e il colore “sbava” oltre i bordi dei numeri"
   },
   {
     "objectID": "presentations/colore.html#formati-di-output-png",
     "href": "presentations/colore.html#formati-di-output-png",
     "title": "L’immagine fotografica",
     "section": "Formati di output: PNG",
-    "text": "Formati di output: PNG"
+    "text": "Formati di output: PNG\n\n\n\nCompressione senza perdita (lossless): decomprimendo si riottengono esattamente gli stessi numeri\n8 o 16 bit per canale\nSupporta la trasparenza (canale alpha) e i profili colore ICC\nComprime bene grafica, testo e aree uniformi; con le fotografie i file sono molto più grandi di un JPEG\nIdeale per grafica, schermate, immagini per il web con trasparenza; poco usato nel flusso fotografico\n\n\n\n\n\n\n\nNota\n\n\nA destra: differenza tra l’immagine originale e quella riletta dal file. Il JPEG sbaglia soprattutto sui bordi e nelle texture (acqua), poco nelle zone uniformi (cielo); il PNG non sbaglia mai"
   },
   {
     "objectID": "presentations/colore.html#formati-di-output-tiff",
     "href": "presentations/colore.html#formati-di-output-tiff",
     "title": "L’immagine fotografica",
     "section": "Formati di output: TIFF",
-    "text": "Formati di output: TIFF"
+    "text": "Formati di output: TIFF\n\n\n\nFormato contenitore molto flessibile: senza compressione o con compressione senza perdita (LZW, ZIP)\n8, 16 o 32 bit (floating point) per canale\nConserva profili ICC, metadati EXIF, livelli e maschere (Photoshop)\nÈ lo standard per la stampa e per l’archiviazione dei master\nÈ il formato di scambio tra programmi: Modifica in Photoshop da Lightroom crea un TIFF a 16 bit in ProPhoto RGB\nIl DNG è a sua volta basato sul TIFF\n\n\n\n\n\n\n\nQuale formato?\n\n\nRAW per scattare, TIFF 16 bit per lavorare e archiviare, JPEG per consegnare, PNG per la grafica\n\n\n\n\n\n\n\n\n\n\n\n\n\nIl RAW ha un solo valore per fotosito: a parità di pixel pesa meno di un TIFF a 8 bit, ma ha 64 volte più livelli"
   },
   {
     "objectID": "presentations/colore.html#bilanciamento-del-bianco-idea-chiave",
     "href": "presentations/colore.html#bilanciamento-del-bianco-idea-chiave",
     "title": "L’immagine fotografica",
     "section": "Bilanciamento del bianco: idea chiave",
-    "text": "Bilanciamento del bianco: idea chiave\n\n\n\nIl cervello umano compensa automaticamente la temperatura della luce\nIl sensore non lo fa\nIl bilanciamento del bianco è una correzione moltiplicativa dei canali\n\n➡️ Serve a ristabilire una risposta neutra ai grigi"
+    "text": "Bilanciamento del bianco: idea chiave\n\n\n\nUna superficie bianca riflette la luce che riceve: sotto una lampada a incandescenza (≈ 3200 K) è arancione, all’ombra (≈ 7500 K) è azzurra\nIl cervello compensa (adattamento cromatico) e continua a vederla bianca; il sensore non lo fa\nIl bilanciamento del bianco (WB) è una moltiplicazione dei canali: \\(R' = k_R\\,R\\), \\(G' = G\\), \\(B' = k_B\\,B\\)\nI moltiplicatori si scelgono in modo che un oggetto neutro abbia \\(R = G = B\\)\nIn camera si imposta una temperatura (K) e una tinta (verde–magenta); in automatico la camera indovina, ad esempio supponendo che la scena sia mediamente grigia\n\n\n\n\n\n\n\nTemperatura di colore\n\n\nÈ la temperatura di un corpo incandescente che emette luce di quel colore: le luci “calde” hanno temperature basse, quelle “fredde” alte\n\n\n\n\n\nLuce diurnaTungsteno, senza WBWB automatico"
+  },
+  {
+    "objectID": "presentations/colore.html#bilanciamento-del-bianco-prova-tu",
+    "href": "presentations/colore.html#bilanciamento-del-bianco-prova-tu",
+    "title": "L’immagine fotografica",
+    "section": "Bilanciamento del bianco: prova tu",
+    "text": "Bilanciamento del bianco: prova tu\n\n\n\nUna tavola ColorChecker illuminata da una sorgente a temperatura variabile (corpo nero, da 2500 a 10 000 K). A destra la scala delle temperature con la luce (▼) e il WB impostato (▲), e i valori lineari del tassello “grigio 5”: nel RAW, i moltiplicatori dei canali e dopo il WB.\n\nCon WB uguale alla luce il grigio torna neutro: le tre barre a destra arrivano alla linea tratteggiata del verde.\nLuce 3200 K con WB “Sole”: dominante calda; luce diurna con WB “Tungsteno”: dominante fredda. Il WB della camera si sceglie per la luce, non per l’effetto.\nAuto (media grigia): suppone che la media della scena sia neutra; qui funziona bene perché la tavola è equilibrata, ma su una scena dominata da un colore (un prato, un tramonto) sbaglia.\nPipetta: clic su un tassello per renderlo neutro. Sui grigi funziona sempre; su un tassello colorato produce una dominante del colore complementare.\n←→ WB · ↑↓ luce. Semplificazione: la luce è applicata direttamente ai canali sRGB lineari (von Kries); un sensore vero ha curve di sensibilità proprie e moltiplicatori diversi (tipicamente R ≈ ×2, B ≈ ×1,5)."
   },
   {
     "objectID": "presentations/colore.html#bilanciamento-del-bianco-punto-critico",
     "href": "presentations/colore.html#bilanciamento-del-bianco-punto-critico",
     "title": "L’immagine fotografica",
     "section": "Bilanciamento del bianco: punto critico",
-    "text": "Bilanciamento del bianco: punto critico\n\nIl WB non è una correzione estetica, ma percettiva\nVa fatto prima di contrasto e saturazione\nUn WB errato distorce:\n\nistogrammi RGB\nseparazione cromatica\nconversioni di spazio colore"
+    "text": "Bilanciamento del bianco: punto critico\n\n\n\nIl WB è una correzione esatta solo su dati lineari: sul RAW i moltiplicatori agiscono direttamente sulla luce misurata\nIn un JPEG i dati sono già passati per curva gamma, contrasto, saturazione e taglio a 8 bit: moltiplicare i canali non ricostruisce più la scena\nRestano dominanti diverse tra ombre e luci, canali saturati, istogrammi deformati e colori meno separati\nPer questo il WB va fatto prima di contrasto e saturazione, e possibilmente sul RAW\nIl WB non è una correzione estetica, ma percettiva: un’eventuale dominante “creativa” si aggiunge dopo, consapevolmente\n\n\n\n\n\n\n\nConsiglio\n\n\nIn Lightroom il WB è il primo pannello di Sviluppo: non è un caso\n\n\n\n\n\nWB sul RAWWB sul JPEGIstogrammi"
   },
   {
     "objectID": "presentations/colore.html#profili-icc-perché-sono-necessari",
     "href": "presentations/colore.html#profili-icc-perché-sono-necessari",
     "title": "L’immagine fotografica",
     "section": "Profili ICC: perché sono necessari",
-    "text": "Profili ICC: perché sono necessari\n\n\n\nI numeri RGB non hanno significato assoluto\nUn profilo ICC dice:\n\nche colore reale corrisponde a quei numeri\ncome convertire correttamente tra dispositivi\n\n\n📌 Senza profilo ICC → i colori sono ambigui\n\n\n# A tibble: 3 × 2\n  channel mean_value\n  &lt;chr&gt;        &lt;dbl&gt;\n1 B            0.494\n2 G            0.527\n3 R            0.506\n\n\n➡️ Stessi numeri RGB, profili diversi → colori diversi\n\n{width=100%}\nPipeline colore semplificata con profili ICC\n\n\nI numeri RGB non hanno significato assoluto\nUn profilo ICC dice:\n\nche colore reale corrisponde a quei numeri\ncome convertire correttamente tra dispositivi\n\n\n📌 Senza profilo ICC → i colori sono ambigui"
+    "text": "Profili ICC: perché sono necessari\n\n\n\nUn file contiene solo numeri, ad es. \\((0, 255, 0)\\): quanto di ciascun primario\nMa quale rosso, verde, blu? E quale bianco? Lo dice il profilo ICC incorporato nel file\nIl profilo collega i numeri a un colore assoluto (XYZ o Lab, lo spazio di connessione)\nI numeri RGB, da soli, non hanno significato assoluto: stessi numeri, profili diversi → colori diversi (a destra)\nSenza profilo, i programmi assumono sRGB: i colori sono ambigui\n\n\n\n\n\n\n\nDue famiglie di profili\n\n\n\ndi dispositivo: descrivono una camera, un monitor (calibrato), una stampante con una certa carta\ndi spazio: sRGB, Adobe RGB, ProPhoto: spazi di lavoro standard, indipendenti dal dispositivo"
   },
   {
     "objectID": "presentations/colore.html#catena-del-colore-semplificata",
     "href": "presentations/colore.html#catena-del-colore-semplificata",
     "title": "L’immagine fotografica",
     "section": "Catena del colore (semplificata)",
-    "text": "Catena del colore (semplificata)\n\nSensore (risposta spettrale propria)\nProfilo camera\nSpazio di lavoro (es. ProPhoto)\nEditing\nConversione verso output (monitor / stampa)\n\n➡️ Ogni passaggio è una trasformazione di coordinate"
+    "text": "Catena del colore (semplificata)\n\n\n\n\n\n\nflowchart LR\n  A[\"Sensore&lt;br/&gt;RGB della camera\"] --&gt; B[\"Interpolazione&lt;br/&gt;e WB\"] --&gt; C[\"Profilo camera&lt;br/&gt;(DCP / ICC)\"] --&gt; D[\"Spazio di lavoro&lt;br/&gt;ProPhoto lineare\"] --&gt; E[\"Editing&lt;br/&gt;curve, HSL, ...\"] --&gt; F[\"Uscita&lt;br/&gt;sRGB · P3 · stampa\"]\n\n\n\n\n\n\n\n\n\nOgni passaggio è una trasformazione di coordinate tra spazi colore\nOgni profilo dice come passare dal proprio spazio allo spazio assoluto XYZ e viceversa\nIl profilo camera traduce l’RGB del sensore (che dipende dai suoi filtri) in colori assoluti: è qui che nascono le differenze di “resa colore” tra marche e profili (Adobe Standard, Camera Neutral, …)\nLo spazio di lavoro è ampio e lineare: le operazioni sono esatte\nLa conversione verso l’uscita è l’unico passaggio in cui si possono perdere colori\n\n\nTra due spazi RGB lineari la conversione è una matrice 3×3. Da Adobe RGB a sRGB:\n\\[\n\\begin{bmatrix}1.398 & -0.398 & 0.000 \\\\ 0.000 & 1.000 & 0.000 \\\\ 0.000 & -0.043 & 1.043\\end{bmatrix}\n\\]\nIl verde puro di Adobe RGB \\((0, 1, 0)\\) diventa in sRGB \\((-0.40, 1.00, -0.04)\\): i valori negativi dicono che quel colore è fuori dal gamut sRGB"
   },
   {
     "objectID": "presentations/colore.html#cosè-il-gamut",
     "href": "presentations/colore.html#cosè-il-gamut",
     "title": "L’immagine fotografica",
     "section": "Cos’è il gamut",
-    "text": "Cos’è il gamut\n\nIl gamut è l’insieme dei colori rappresentabili\nDipende dal dispositivo o dallo spazio colore\nNon tutti i colori percepibili sono rappresentabili\n\nEsempio:\n\nsRGB ⊂ AdobeRGB ⊂ ProPhotoRGB"
+    "text": "Cos’è il gamut\n\n\n\nIl gamut è l’insieme dei colori rappresentabili da un dispositivo o in uno spazio colore\nSul diagramma di cromaticità è il triangolo dei tre primari: si possono ottenere solo i colori tra i primari\nNon tutti i colori percepibili sono rappresentabili: nessun triangolo di colori reali copre tutta la “campana”\nIn ordine crescente: sRGB ⊂ Adobe RGB ⊂ ProPhoto RGB\nDisplay P3 (smartphone, Mac, TV recenti) ha più rossi di Adobe RGB, ma meno verdi\nProPhoto copre quasi tutto lo spazio visibile, ma due suoi primari sono immaginari (fuori dalla campana)\n\n\n\n\n\n\n\nAvviso\n\n\nIl triangolo è solo una sezione: il gamut è un solido 3-D, che si stringe verso il bianco e il nero. Le percentuali in legenda sono aree sul diagramma \\(xy\\), che non è percettivamente uniforme"
   },
   {
     "objectID": "presentations/colore.html#gamut-e-postproduzione",
     "href": "presentations/colore.html#gamut-e-postproduzione",
     "title": "L’immagine fotografica",
     "section": "Gamut e postproduzione",
-    "text": "Gamut e postproduzione\n\n\n\nAumentare saturazione ≠ aumentare gamut\nI colori fuori gamut vengono:\n\ncompressi\ntagliati (clipping)\n\n\n📌 Problema tipico: colori vividi a monitor → spenti in stampa\n\n{width=100%}\nConfronto concettuale tra gamut (sRGB vs AdobeRGB)\n\n\nAumentare saturazione ≠ aumentare gamut\nI colori fuori gamut vengono:\n\ncompressi\ntagliati (clipping)\ndeformati\n\n\n📌 Problema tipico: colori vividi a monitor → spenti in stampa"
+    "text": "Gamut e postproduzione\n\n\n\nAumentare la saturazione spinge i colori verso il bordo del diagramma, ma il gamut di uscita resta fisso\nAumentare la saturazione ≠ aumentare il gamut\nI colori fuori gamut vengono:\n\ntagliati (clipping): un canale si ferma a 0 o a 255, la tinta cambia e il dettaglio si appiattisce\ncompressi: desaturati fino al bordo del gamut; la tinta resta, ma si perde separazione tra colori vicini\ndeformati: le sfumature diventano bande uniformi\n\nProblema tipico: colori vividi a monitor → spenti in stampa (il gamut di carta e inchiostri è più piccolo di quello di un display)\n\n\n\nOriginaleSaturazione ×1,8Fuori gamut"
   },
   {
-    "objectID": "presentations/colore.html#visualizzare-il-gamut-idea",
-    "href": "presentations/colore.html#visualizzare-il-gamut-idea",
+    "objectID": "presentations/colore.html#visualizzare-il-gamut",
+    "href": "presentations/colore.html#visualizzare-il-gamut",
     "title": "L’immagine fotografica",
-    "section": "Visualizzare il gamut (idea)",
-    "text": "Visualizzare il gamut (idea)\n\n\n\nLightroom lavora sempre in uno spazio interno molto ampio (simile a ProPhoto)\nIl problema del gamut emerge:\n\nin soft proofing\nin export\n\nIl diagramma CIE xy serve a capire, non a lavorare\n\n\n\n\n\n\n\n\n\n\n\n\nIn Lightroom non vediamo il gamut, ma ne subiamo gli effetti in output\n\n\nAvvisi di gamut in soft proof\nColori saturi che collassano\nPerdita di separazione cromatica\n\n\n\nIl diagramma CIE xy mostra:\n\ncolori percepibili\ncontorni dei gamut\n\nUtile concettualmente, non operativo\n\n\nIn pratica lavoriamo sempre in RGB"
+    "section": "Visualizzare il gamut",
+    "text": "Visualizzare il gamut\n\n\n\nOgni pixel ha una cromaticità: l’immagine occupa una nuvola di punti sul diagramma\nCon la saturazione la nuvola si allarga e esce dal triangolo sRGB (a destra)\nLightroom lavora in uno spazio interno molto ampio (simile a ProPhoto): durante l’editing non vediamo il gamut, ma ne subiamo gli effetti in uscita\nPer vederli si usa la prova colore (soft proofing):\n\nsi sceglie il profilo di destinazione (sRGB, stampante + carta)\nl’avviso di gamut evidenzia i colori fuori gamut, sul monitor e su quello di destinazione\nsi correggono localmente (saturazione, HSL) prima dell’esportazione\n\n\n\n\n\n\n\n\nNota\n\n\nIl diagramma CIE serve a capire, non a lavorare: in pratica lavoriamo sempre in RGB"
   },
   {
     "objectID": "presentations/colore.html#lightroom-perché-uno-spazio-interno-ampio",
     "href": "presentations/colore.html#lightroom-perché-uno-spazio-interno-ampio",
     "title": "L’immagine fotografica",
     "section": "Lightroom: perché uno spazio interno ampio",
-    "text": "Lightroom: perché uno spazio interno ampio\n\n\n\nLightroom usa un RGB molto esteso (simile a ProPhoto)\nServe a:\n\nevitare clipping durante editing\npreservare saturazioni elevate\n\nL’utente non sceglie questo spazio\n\n📌 Il problema nasce solo in export\n\n\n\n\n\n\n\n\n\n\n\nIn Develop: tutto sembra “ok”\nIn Export sRGB:\n\ncompressione\nclipping\n\n\n\nLightroom protegge l’editing, non l’output finale\n\n\n\nGamut molto ampio\nRiduce il rischio di clipping in editing\nRichiede profondità elevata (16 bit)\n\n⚠️ Con 8 bit → posterizzazione"
+    "text": "Lightroom: perché uno spazio interno ampio\n\n\n\nLightroom lavora in un RGB molto esteso (simile a ProPhoto, lineare): l’utente non sceglie questo spazio\nServe a:\n\nevitare il clipping dei colori durante l’editing\nconservare le saturazioni elevate del RAW\n\nIl problema nasce solo in esportazione: conversione verso sRGB (o la stampante) → compressione o clipping\nUno spazio ampio richiede più bit: gli stessi livelli coprono più colori, quindi due livelli vicini sono più distanti\nCon 8 bit, una curva ripida su una sfumatura (cielo) produce bande (posterizzazione): in quel tratto ci sono circa 26 livelli a 8 bit contro 6.554 a 16 bit\n\n\n\n\n\n\n\nAvviso\n\n\nPer uno spazio ampio (ProPhoto, Adobe RGB) servono 16 bit: esporta in TIFF 16 bit se l’immagine deve essere ancora modificata\n\n\n\n\n\nSfumaturaProfilo"
   },
   {
     "objectID": "presentations/colore.html#messaggi-chiave-da-portare-a-casa",
     "href": "presentations/colore.html#messaggi-chiave-da-portare-a-casa",
     "title": "L’immagine fotografica",
     "section": "Messaggi chiave da portare a casa",
-    "text": "Messaggi chiave da portare a casa\n\nIl colore è una costruzione percettiva\nRGB funziona perché l’occhio è tricromatico\nWB e profili ICC sono fondamentali, non opzionali\nIl gamut è un vincolo fisico, non un’opinione"
+    "text": "Messaggi chiave da portare a casa\n\nIl colore è una costruzione percettiva: RGB funziona perché l’occhio è tricromatico\nI numeri RGB hanno senso solo con un profilo: senza, i colori sono ambigui\nIl sensore misura luce, non colore: il colore nasce dalla CFA e dall’interpolazione\nIl RAW conserva tutta l’informazione (bit, gamma dinamica, WB reversibile); il JPEG è una copia sviluppata e compressa\nWB e profili sono fondamentali, non opzionali: il WB va fatto per primo, sui dati lineari\nIl gamut è un vincolo fisico, non un’opinione: lavora in uno spazio ampio a 16 bit, controlla l’uscita con la prova colore"
   },
   {
-    "objectID": "presentations/colore.html#esercitazione-guidata-lightroom-centric",
-    "href": "presentations/colore.html#esercitazione-guidata-lightroom-centric",
+    "objectID": "presentations/colore.html#esercitazione-guidata-lightroom",
+    "href": "presentations/colore.html#esercitazione-guidata-lightroom",
     "title": "L’immagine fotografica",
-    "section": "Esercitazione guidata (Lightroom-centric)",
-    "text": "Esercitazione guidata (Lightroom-centric)\n\n\nStesso file RAW\n\nWB automatico\nWB manuale (pipetta su grigio)\nSaturazione + Vibrance\n\n\n\n\n\n\n\n\n\n\nDomanda chiave:\n\ncosa è cambiato nei numeri, non nell’immagine?\n\n\n\nWB → riallinea i canali\nSaturazione → aumenta separazione\nExport → applica i vincoli del gamut\n\n📌 Lightroom è non distruttivo, ma non è neutro\n\n\nStessa immagine RAW\nWB diverso\nSpazio colore diverso\nAnalisi istogrammi RGB\n\n➡️ Osservare cosa cambia numericamente, non solo visivamente"
+    "section": "Esercitazione guidata (Lightroom)",
+    "text": "Esercitazione guidata (Lightroom)\n\n\nStesso file RAW, tre versioni (copie virtuali):\n\nWB automatico\nWB manuale: pipetta su un oggetto neutro (grigio o bianco non saturo)\nSaturazione + Vividezza, poi Prova colore in sRGB con l’avviso di gamut\n\nPer ogni versione osserva l’istogramma:\n\nil WB riallinea i canali (le tre curve si sovrappongono sui neutri)\nla saturazione li separa\nl’esportazione applica i vincoli del gamut\n\n\n\n\n\n\n\nDomanda chiave\n\n\nCosa è cambiato nei numeri, non solo nell’immagine? Lightroom è non distruttivo, ma non è neutro"
   },
   {
     "objectID": "about.html",

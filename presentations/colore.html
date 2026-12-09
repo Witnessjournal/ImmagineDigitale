@@ -131,6 +131,9 @@
       margin-right: 0; 
     }
   </style>
+  <script src="../site_libs/quarto-diagram/mermaid.min.js"></script>
+  <script src="../site_libs/quarto-diagram/mermaid-init.js"></script>
+  <link href="../site_libs/quarto-diagram/mermaid.css" rel="stylesheet">
 </head>
 <body class="quarto-light">
   <div class="reveal">
@@ -924,153 +927,56 @@ Paolo Bosetti
 </section>
 <section id="formati-raw" class="slide level2">
 <h2>Formati RAW</h2>
-</section>
-<section id="formati-di-output-jpg" class="slide level2">
-<h2>Formati di output: JPG</h2>
-</section>
-<section id="formati-di-output-png" class="slide level2">
-<h2>Formati di output: PNG</h2>
-</section>
-<section id="formati-di-output-tiff" class="slide level2">
-<h2>Formati di output: TIFF</h2>
-</section>
-<section id="bilanciamento-del-bianco-idea-chiave" class="slide level2">
-<h2>Bilanciamento del bianco: idea chiave</h2>
 <div class="columns">
-<div class="column" style="width:50%;">
+<div class="column smaller">
+<p>Il file RAW contiene i <strong>dati grezzi del sensore</strong>, non un’immagine:</p>
 <ul>
-<li>Il cervello umano compensa automaticamente la temperatura della luce</li>
-<li>Il sensore <strong>non lo fa</strong></li>
-<li>Il bilanciamento del bianco è una <strong>correzione moltiplicativa dei canali</strong></li>
+<li><strong>un solo numero per fotosito</strong>, a 12–14 bit, proporzionale alla luce raccolta (risposta <strong>lineare</strong>)</li>
+<li>nessuna interpolazione, bilanciamento del bianco, curva di contrasto o nitidezza: sono solo <em>istruzioni</em> nei metadati</li>
+<li>i <strong>metadati</strong>: camera, obiettivo, esposizione, WB al momento dello scatto, schema della CFA, profilo colore</li>
+<li>un’<strong>anteprima JPEG</strong> incorporata: è quella che vediamo sul display della camera (e su cui è calcolato l’istogramma!)</li>
+<li>formati proprietari (CR3, NEF, ARW, RAF, ORF…) e uno aperto: <strong>DNG</strong> (Adobe)</li>
 </ul>
-<p>➡️ Serve a ristabilire una risposta <em>neutra</em> ai grigi</p>
-</div><div class="column" style="width:50%;">
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Nota</strong></p>
+</div>
+<div class="callout-content">
+<p>Il RAW è in effetti un’immagine <strong>monocromatica</strong>: il colore si ricostruisce in sviluppo, sapendo quale filtro c’era sopra ogni fotosito</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="panel-tabset">
+<ul id="tabset-3" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-3-1">Mosaico</a></li><li><a href="#tabset-3-2">Nel file</a></li><li><a href="#tabset-3-3">Sviluppato</a></li></ul>
+<div class="tab-content">
+<div id="tabset-3-1">
 <div class="cell">
 <div class="cell-output-display">
 <div>
 <figure>
-<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-7-1.png" width="1500"></p>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-8-1.png" width="1500"></p>
 </figure>
 </div>
 </div>
 </div>
-</div></div>
-</section>
-<section id="bilanciamento-del-bianco-punto-critico" class="slide level2">
-<h2>Bilanciamento del bianco: punto critico</h2>
-<ul>
-<li>Il WB <strong>non è una correzione estetica</strong>, ma percettiva</li>
-<li>Va fatto <strong>prima</strong> di contrasto e saturazione</li>
-<li>Un WB errato distorce:
-<ul>
-<li>istogrammi RGB</li>
-<li>separazione cromatica</li>
-<li>conversioni di spazio colore</li>
-</ul></li>
-</ul>
-</section>
-<section id="profili-icc-perché-sono-necessari" class="slide level2">
-<h2>Profili ICC: perché sono necessari</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<ul>
-<li>I numeri RGB <strong>non hanno significato assoluto</strong></li>
-<li>Un profilo ICC dice:
-<ul>
-<li>che colore <em>reale</em> corrisponde a quei numeri</li>
-<li>come convertire correttamente tra dispositivi</li>
-</ul></li>
-</ul>
-<p>📌 Senza profilo ICC → i colori sono ambigui</p>
+</div>
+<div id="tabset-3-2">
 <div class="cell">
-<div class="cell-output cell-output-stdout">
-<pre><code># A tibble: 3 × 2
-  channel mean_value
-  &lt;chr&gt;        &lt;dbl&gt;
-1 B            0.494
-2 G            0.527
-3 R            0.506</code></pre>
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-9-1.png" width="1500"></p>
+</figure>
 </div>
 </div>
-<p>➡️ Stessi numeri RGB, profili diversi → <strong>colori diversi</strong></p>
-</div><div class="column" style="width:50%;">
-<p>{width=100%}</p>
-<p><em>Pipeline colore semplificata con profili ICC</em></p>
-</div></div>
-<ul>
-<li>I numeri RGB <strong>non hanno significato assoluto</strong></li>
-<li>Un profilo ICC dice:
-<ul>
-<li>che colore <em>reale</em> corrisponde a quei numeri</li>
-<li>come convertire correttamente tra dispositivi</li>
-</ul></li>
-</ul>
-<p>📌 Senza profilo ICC → i colori sono ambigui</p>
-</section>
-<section id="catena-del-colore-semplificata" class="slide level2">
-<h2>Catena del colore (semplificata)</h2>
-<ol type="1">
-<li>Sensore (risposta spettrale propria)</li>
-<li>Profilo camera</li>
-<li>Spazio di lavoro (es. ProPhoto)</li>
-<li>Editing</li>
-<li>Conversione verso output (monitor / stampa)</li>
-</ol>
-<p>➡️ Ogni passaggio è una <strong>trasformazione di coordinate</strong></p>
-</section>
-<section id="cosè-il-gamut" class="slide level2">
-<h2>Cos’è il gamut</h2>
-<ul>
-<li>Il gamut è l’insieme dei colori <strong>rappresentabili</strong></li>
-<li>Dipende dal dispositivo o dallo spazio colore</li>
-<li>Non tutti i colori percepibili sono rappresentabili</li>
-</ul>
-<p>Esempio:</p>
-<ul>
-<li>sRGB ⊂ AdobeRGB ⊂ ProPhotoRGB</li>
-</ul>
-</section>
-<section id="gamut-e-postproduzione" class="slide level2">
-<h2>Gamut e postproduzione</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<ul>
-<li>Aumentare saturazione ≠ aumentare gamut</li>
-<li>I colori fuori gamut vengono:
-<ul>
-<li>compressi</li>
-<li>tagliati (clipping)</li>
-</ul></li>
-</ul>
-<p>📌 Problema tipico: colori vividi a monitor → spenti in stampa</p>
-</div><div class="column" style="width:50%;">
-<p>{width=100%}</p>
-<p><em>Confronto concettuale tra gamut (sRGB vs AdobeRGB)</em></p>
-</div></div>
-<ul>
-<li>Aumentare saturazione ≠ aumentare gamut</li>
-<li>I colori fuori gamut vengono:
-<ul>
-<li>compressi</li>
-<li>tagliati (clipping)</li>
-<li>deformati</li>
-</ul></li>
-</ul>
-<p>📌 Problema tipico: colori vividi a monitor → spenti in stampa</p>
-</section>
-<section id="visualizzare-il-gamut-idea" class="slide level2">
-<h2>Visualizzare il gamut (idea)</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<ul>
-<li>Lightroom lavora sempre in uno <strong>spazio interno molto ampio</strong> (simile a ProPhoto)</li>
-<li>Il problema del gamut emerge:
-<ul>
-<li>in <strong>soft proofing</strong></li>
-<li>in <strong>export</strong></li>
-</ul></li>
-<li>Il diagramma CIE xy serve a <em>capire</em>, non a lavorare</li>
-</ul>
+</div>
+</div>
+<div id="tabset-3-3">
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1080,90 +986,39 @@ Paolo Bosetti
 </div>
 </div>
 </div>
-</div><div class="column" style="width:50%;">
-<blockquote>
-<p>In Lightroom non <em>vediamo</em> il gamut, ma ne subiamo gli effetti in output</p>
-</blockquote>
-<ul>
-<li>Avvisi di gamut in soft proof</li>
-<li>Colori saturi che collassano</li>
-<li>Perdita di separazione cromatica</li>
-</ul>
+</div>
+</div>
+</div>
 </div></div>
-<ul>
-<li>Il diagramma CIE xy mostra:
-<ul>
-<li>colori percepibili</li>
-<li>contorni dei gamut</li>
-</ul></li>
-<li>Utile concettualmente, <strong>non operativo</strong></li>
-</ul>
-<blockquote>
-<p>In pratica lavoriamo sempre in RGB</p>
-</blockquote>
 </section>
-<section id="lightroom-perché-uno-spazio-interno-ampio" class="slide level2">
-<h2>Lightroom: perché uno spazio interno ampio</h2>
+<section id="formati-di-output-jpg" class="slide level2">
+<h2>Formati di output: JPG</h2>
 <div class="columns">
-<div class="column" style="width:50%;">
+<div class="column smaller">
 <ul>
-<li>Lightroom usa un <strong>RGB molto esteso</strong> (simile a ProPhoto)</li>
-<li>Serve a:
+<li>È un’immagine <strong>già sviluppata</strong>: interpolazione, WB, contrasto, saturazione e nitidezza sono applicati in modo definitivo</li>
+<li><strong>8 bit</strong> per canale: 256 livelli, contro i 4096–16384 del RAW</li>
+<li>Compressione <strong>con perdita</strong> (<em>lossy</em>), regolata da un parametro di <strong>qualità</strong>:
 <ul>
-<li>evitare clipping durante editing</li>
-<li>preservare saturazioni elevate</li>
+<li>separa luminanza e crominanza, e riduce la risoluzione del colore (<em>chroma subsampling</em>): l’occhio è più sensibile ai dettagli di luminosità che di colore</li>
+<li>divide l’immagine in <strong>blocchi 8×8</strong> e scarta i dettagli più fini</li>
 </ul></li>
-<li>L’utente <strong>non sceglie</strong> questo spazio</li>
+<li>Universale e leggero: ideale per la <strong>consegna finale</strong> (web, condivisione)</li>
 </ul>
-<p>📌 Il problema nasce <strong>solo in export</strong></p>
-<div class="cell">
-<div class="cell-output-display">
-<div>
-<figure>
-<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-11-1.png" width="1500"></p>
-</figure>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Avviso</strong></p>
+</div>
+<div class="callout-content">
+<p>Ogni nuovo salvataggio JPEG <strong>ricomprime</strong>: la qualità peggiora a ogni passaggio. Si modifica il RAW (o un TIFF), si esporta in JPEG alla fine</p>
 </div>
 </div>
 </div>
-</div><div class="column" style="width:50%;">
-<ul>
-<li>In Develop: tutto sembra “ok”</li>
-<li>In Export sRGB:
-<ul>
-<li>compressione</li>
-<li>clipping</li>
-</ul></li>
-</ul>
-<blockquote>
-<p>Lightroom protegge l’editing, non l’output finale</p>
-</blockquote>
-</div></div>
-<ul>
-<li>Gamut molto ampio</li>
-<li>Riduce il rischio di clipping in editing</li>
-<li><strong>Richiede profondità elevata</strong> (16 bit)</li>
-</ul>
-<p>⚠️ Con 8 bit → posterizzazione</p>
-</section>
-<section id="messaggi-chiave-da-portare-a-casa" class="slide level2">
-<h2>Messaggi chiave da portare a casa</h2>
-<ul>
-<li>Il colore è una <em>costruzione percettiva</em></li>
-<li>RGB funziona perché l’occhio è tricromatico</li>
-<li>WB e profili ICC sono <strong>fondamentali</strong>, non opzionali</li>
-<li>Il gamut è un vincolo fisico, non un’opinione</li>
-</ul>
-</section>
-<section id="esercitazione-guidata-lightroom-centric" class="slide level2">
-<h2>Esercitazione guidata (Lightroom-centric)</h2>
-<div class="columns">
-<div class="column" style="width:50%;">
-<p><strong>Stesso file RAW</strong></p>
-<ol type="1">
-<li>WB automatico</li>
-<li>WB manuale (pipetta su grigio)</li>
-<li>Saturazione + Vibrance</li>
-</ol>
+</div><div class="column smaller">
 <div class="cell">
 <div class="cell-output-display">
 <div>
@@ -1173,25 +1028,552 @@ Paolo Bosetti
 </div>
 </div>
 </div>
-<p><strong>Domanda chiave</strong>:</p>
-<blockquote>
-<p>cosa è cambiato nei numeri, non nell’immagine?</p>
-</blockquote>
-</div><div class="column" style="width:50%;">
-<ul>
-<li>WB → riallinea i canali</li>
-<li>Saturazione → aumenta separazione</li>
-<li>Export → applica i vincoli del gamut</li>
-</ul>
-<p>📌 Lightroom è <em>non distruttivo</em>, ma <strong>non è neutro</strong></p>
+<p>Con qualità bassa compaiono i <strong>blocchi 8×8</strong> e il colore “sbava” oltre i bordi dei numeri</p>
 </div></div>
+</section>
+<section id="formati-di-output-png" class="slide level2">
+<h2>Formati di output: PNG</h2>
+<div class="columns">
+<div class="column smaller">
 <ul>
-<li>Stessa immagine RAW</li>
-<li>WB diverso</li>
-<li>Spazio colore diverso</li>
-<li>Analisi istogrammi RGB</li>
+<li>Compressione <strong>senza perdita</strong> (<em>lossless</em>): decomprimendo si riottengono <strong>esattamente</strong> gli stessi numeri</li>
+<li>8 o <strong>16 bit</strong> per canale</li>
+<li>Supporta la <strong>trasparenza</strong> (canale <em>alpha</em>) e i profili colore ICC</li>
+<li>Comprime bene grafica, testo e aree uniformi; con le fotografie i file sono molto più grandi di un JPEG</li>
+<li>Ideale per grafica, schermate, immagini per il web con trasparenza; poco usato nel flusso fotografico</li>
 </ul>
-<p>➡️ Osservare cosa cambia <em>numericamente</em>, non solo visivamente</p>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Nota</strong></p>
+</div>
+<div class="callout-content">
+<p>A destra: differenza tra l’immagine originale e quella riletta dal file. Il JPEG sbaglia soprattutto sui <strong>bordi</strong> e nelle <strong>texture</strong> (acqua), poco nelle zone uniformi (cielo); il PNG non sbaglia mai</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-14-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="formati-di-output-tiff" class="slide level2">
+<h2>Formati di output: TIFF</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Formato <strong>contenitore</strong> molto flessibile: senza compressione o con compressione <strong>senza perdita</strong> (LZW, ZIP)</li>
+<li>8, <strong>16</strong> o 32 bit (<em>floating point</em>) per canale</li>
+<li>Conserva profili ICC, metadati EXIF, <strong>livelli</strong> e maschere (Photoshop)</li>
+<li>È lo standard per la <strong>stampa</strong> e per l’<strong>archiviazione</strong> dei master</li>
+<li>È il formato di scambio tra programmi: <em>Modifica in Photoshop</em> da Lightroom crea un TIFF a 16 bit in ProPhoto RGB</li>
+<li>Il DNG è a sua volta basato sul TIFF</li>
+</ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Quale formato?</strong></p>
+</div>
+<div class="callout-content">
+<p><strong>RAW</strong> per scattare, <strong>TIFF 16 bit</strong> per lavorare e archiviare, <strong>JPEG</strong> per consegnare, <strong>PNG</strong> per la grafica</p>
+</div>
+</div>
+</div>
+</div><div class="column smaller">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-15-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Il RAW ha un solo valore per fotosito: a parità di pixel pesa meno di un TIFF a 8 bit, ma ha 64 volte più livelli</p>
+</div></div>
+</section>
+<section id="bilanciamento-del-bianco-idea-chiave" class="slide level2">
+<h2>Bilanciamento del bianco: idea chiave</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Una superficie bianca <strong>riflette la luce che riceve</strong>: sotto una lampada a incandescenza (≈ 3200 K) è arancione, all’ombra (≈ 7500 K) è azzurra</li>
+<li>Il cervello compensa (<em>adattamento cromatico</em>) e continua a vederla bianca; il sensore <strong>non lo fa</strong></li>
+<li>Il bilanciamento del bianco (WB) è una <strong>moltiplicazione dei canali</strong>: <span class="math inline">\(R' = k_R\,R\)</span>, <span class="math inline">\(G' = G\)</span>, <span class="math inline">\(B' = k_B\,B\)</span></li>
+<li>I moltiplicatori si scelgono in modo che un oggetto <strong>neutro</strong> abbia <span class="math inline">\(R = G = B\)</span></li>
+<li>In camera si imposta una <strong>temperatura</strong> (K) e una <strong>tinta</strong> (verde–magenta); in automatico la camera <em>indovina</em>, ad esempio supponendo che la scena sia mediamente grigia</li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Temperatura di colore</strong></p>
+</div>
+<div class="callout-content">
+<p>È la temperatura di un corpo incandescente che emette luce di quel colore: le luci “calde” hanno temperature <strong>basse</strong>, quelle “fredde” <strong>alte</strong></p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="panel-tabset">
+<ul id="tabset-4" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-4-1">Luce diurna</a></li><li><a href="#tabset-4-2">Tungsteno, senza WB</a></li><li><a href="#tabset-4-3">WB automatico</a></li></ul>
+<div class="tab-content">
+<div id="tabset-4-1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-17-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-4-2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-18-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-4-3">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-19-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="bilanciamento-del-bianco-prova-tu" class="slide level2">
+<h2>Bilanciamento del bianco: prova tu</h2>
+<iframe src="../images/wb.html" title="Bilanciamento del bianco: temperatura della luce, WB in camera e moltiplicatori dei canali" width="100%" height="575" style="border:0;display:block" loading="lazy">
+</iframe>
+<aside class="notes">
+<p>Una tavola ColorChecker illuminata da una sorgente a temperatura variabile (corpo nero, da 2500 a 10 000 K). A destra la scala delle temperature con la luce (▼) e il WB impostato (▲), e i valori lineari del tassello “grigio 5”: nel RAW, i moltiplicatori dei canali e dopo il WB.</p>
+<ul>
+<li>Con WB uguale alla luce il grigio torna neutro: le tre barre a destra arrivano alla linea tratteggiata del verde.</li>
+<li>Luce 3200 K con WB “Sole”: dominante calda; luce diurna con WB “Tungsteno”: dominante fredda. Il WB della camera si sceglie per la luce, non per l’effetto.</li>
+<li>Auto (media grigia): suppone che la media della scena sia neutra; qui funziona bene perché la tavola è equilibrata, ma su una scena dominata da un colore (un prato, un tramonto) sbaglia.</li>
+<li>Pipetta: clic su un tassello per renderlo neutro. Sui grigi funziona sempre; su un tassello colorato produce una dominante del colore complementare.</li>
+<li>←→ WB · ↑↓ luce. Semplificazione: la luce è applicata direttamente ai canali sRGB lineari (von Kries); un sensore vero ha curve di sensibilità proprie e moltiplicatori diversi (tipicamente R ≈ ×2, B ≈ ×1,5).</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
+<section id="bilanciamento-del-bianco-punto-critico" class="slide level2">
+<h2>Bilanciamento del bianco: punto critico</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Il WB è una correzione <strong>esatta solo su dati lineari</strong>: sul RAW i moltiplicatori agiscono direttamente sulla luce misurata</li>
+<li>In un JPEG i dati sono già passati per curva gamma, contrasto, saturazione e taglio a 8 bit: moltiplicare i canali <strong>non</strong> ricostruisce più la scena</li>
+<li>Restano dominanti diverse tra ombre e luci, canali saturati, istogrammi deformati e colori meno separati</li>
+<li>Per questo il WB va fatto <strong>prima</strong> di contrasto e saturazione, e possibilmente sul RAW</li>
+<li>Il WB <strong>non è una correzione estetica</strong>, ma percettiva: un’eventuale dominante “creativa” si aggiunge dopo, consapevolmente</li>
+</ul>
+<div class="callout callout-tip callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Consiglio</strong></p>
+</div>
+<div class="callout-content">
+<p>In Lightroom il WB è il <strong>primo</strong> pannello di <em>Sviluppo</em>: non è un caso</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="panel-tabset">
+<ul id="tabset-5" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-5-1">WB sul RAW</a></li><li><a href="#tabset-5-2">WB sul JPEG</a></li><li><a href="#tabset-5-3">Istogrammi</a></li></ul>
+<div class="tab-content">
+<div id="tabset-5-1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-21-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-5-2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-22-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-5-3">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-23-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="profili-icc-perché-sono-necessari" class="slide level2">
+<h2>Profili ICC: perché sono necessari</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Un file contiene solo <strong>numeri</strong>, ad es. <span class="math inline">\((0, 255, 0)\)</span>: <em>quanto</em> di ciascun primario</li>
+<li>Ma <strong>quale</strong> rosso, verde, blu? E quale bianco? Lo dice il <strong>profilo ICC</strong> incorporato nel file</li>
+<li>Il profilo collega i numeri a un <strong>colore assoluto</strong> (XYZ o Lab, lo <em>spazio di connessione</em>)</li>
+<li>I numeri RGB, da soli, <strong>non hanno significato assoluto</strong>: stessi numeri, profili diversi → colori diversi (a destra)</li>
+<li>Senza profilo, i programmi assumono sRGB: i colori sono <strong>ambigui</strong></li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Due famiglie di profili</strong></p>
+</div>
+<div class="callout-content">
+<ul>
+<li><strong>di dispositivo</strong>: descrivono una camera, un monitor (calibrato), una stampante con una certa carta</li>
+<li><strong>di spazio</strong>: sRGB, Adobe RGB, ProPhoto: spazi di lavoro standard, indipendenti dal dispositivo</li>
+</ul>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-25-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="catena-del-colore-semplificata" class="slide level2">
+<h2>Catena del colore (semplificata)</h2>
+<div class="cell" data-reveal="true" data-layout-align="default">
+<div class="cell-output-display">
+<div>
+<p></p><figure class=""><p></p>
+<div>
+
+<pre class="mermaid mermaid-js">flowchart LR
+  A["Sensore&lt;br/&gt;RGB della camera"] --&gt; B["Interpolazione&lt;br/&gt;e WB"] --&gt; C["Profilo camera&lt;br/&gt;(DCP / ICC)"] --&gt; D["Spazio di lavoro&lt;br/&gt;ProPhoto lineare"] --&gt; E["Editing&lt;br/&gt;curve, HSL, ..."] --&gt; F["Uscita&lt;br/&gt;sRGB · P3 · stampa"]
+</pre>
+</div>
+<p></p></figure><p></p>
+</div>
+</div>
+</div>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Ogni passaggio è una <strong>trasformazione di coordinate</strong> tra spazi colore</li>
+<li>Ogni profilo dice come passare dal proprio spazio allo spazio assoluto XYZ e viceversa</li>
+<li>Il profilo camera traduce l’RGB <em>del sensore</em> (che dipende dai suoi filtri) in colori assoluti: è qui che nascono le differenze di “resa colore” tra marche e profili (<em>Adobe Standard</em>, <em>Camera Neutral</em>, …)</li>
+<li>Lo spazio di lavoro è ampio e <strong>lineare</strong>: le operazioni sono esatte</li>
+<li>La conversione verso l’uscita è l’unico passaggio in cui si possono <strong>perdere</strong> colori</li>
+</ul>
+</div><div class="column smaller">
+<p>Tra due spazi RGB lineari la conversione è una <strong>matrice 3×3</strong>. Da Adobe RGB a sRGB:</p>
+<p><span class="math display">\[
+\begin{bmatrix}1.398 &amp; -0.398 &amp; 0.000 \\ 0.000 &amp; 1.000 &amp; 0.000 \\ 0.000 &amp; -0.043 &amp; 1.043\end{bmatrix}
+\]</span></p>
+<p>Il verde puro di Adobe RGB <span class="math inline">\((0, 1, 0)\)</span> diventa in sRGB <span class="math inline">\((-0.40, 1.00, -0.04)\)</span>: i valori <strong>negativi</strong> dicono che quel colore è <strong>fuori</strong> dal gamut sRGB</p>
+</div></div>
+</section>
+<section id="cosè-il-gamut" class="slide level2">
+<h2>Cos’è il gamut</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Il <strong>gamut</strong> è l’insieme dei colori <strong>rappresentabili</strong> da un dispositivo o in uno spazio colore</li>
+<li>Sul diagramma di cromaticità è il <strong>triangolo</strong> dei tre primari: si possono ottenere solo i colori <em>tra</em> i primari</li>
+<li>Non tutti i colori percepibili sono rappresentabili: nessun triangolo di colori reali copre tutta la “campana”</li>
+<li>In ordine crescente: <strong>sRGB ⊂ Adobe RGB ⊂ ProPhoto RGB</strong></li>
+<li>Display P3 (smartphone, Mac, TV recenti) ha più rossi di Adobe RGB, ma meno verdi</li>
+<li>ProPhoto copre quasi tutto lo spazio visibile, ma due suoi primari sono <strong>immaginari</strong> (fuori dalla campana)</li>
+</ul>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Avviso</strong></p>
+</div>
+<div class="callout-content">
+<p>Il triangolo è solo una sezione: il gamut è un <strong>solido</strong> 3-D, che si stringe verso il bianco e il nero. Le percentuali in legenda sono aree sul diagramma <span class="math inline">\(xy\)</span>, che non è percettivamente uniforme</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-29-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="gamut-e-postproduzione" class="slide level2">
+<h2>Gamut e postproduzione</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Aumentare la <strong>saturazione</strong> spinge i colori verso il bordo del diagramma, ma il gamut di uscita resta <strong>fisso</strong></li>
+<li>Aumentare la saturazione ≠ aumentare il gamut</li>
+<li>I colori fuori gamut vengono:
+<ul>
+<li><strong>tagliati</strong> (<em>clipping</em>): un canale si ferma a 0 o a 255, la tinta cambia e il dettaglio si appiattisce</li>
+<li><strong>compressi</strong>: desaturati fino al bordo del gamut; la tinta resta, ma si perde separazione tra colori vicini</li>
+<li><strong>deformati</strong>: le sfumature diventano bande uniformi</li>
+</ul></li>
+<li>Problema tipico: colori vividi a monitor → <strong>spenti in stampa</strong> (il gamut di carta e inchiostri è più piccolo di quello di un display)</li>
+</ul>
+</div><div class="column">
+<div class="panel-tabset">
+<ul id="tabset-6" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-6-1">Originale</a></li><li><a href="#tabset-6-2">Saturazione ×1,8</a></li><li><a href="#tabset-6-3">Fuori gamut</a></li></ul>
+<div class="tab-content">
+<div id="tabset-6-1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-31-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-6-2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-32-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-6-3">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-33-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="visualizzare-il-gamut" class="slide level2">
+<h2>Visualizzare il gamut</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Ogni pixel ha una cromaticità: l’immagine occupa una <strong>nuvola</strong> di punti sul diagramma</li>
+<li>Con la saturazione la nuvola si allarga e <strong>esce</strong> dal triangolo sRGB (a destra)</li>
+<li>Lightroom lavora in uno spazio interno molto ampio (simile a ProPhoto): durante l’editing <em>non vediamo</em> il gamut, ma ne <strong>subiamo gli effetti in uscita</strong></li>
+<li>Per vederli si usa la <strong>prova colore</strong> (<em>soft proofing</em>):
+<ul>
+<li>si sceglie il profilo di destinazione (sRGB, stampante + carta)</li>
+<li>l’avviso di gamut evidenzia i colori fuori gamut, sul monitor e su quello di destinazione</li>
+<li>si correggono localmente (saturazione, HSL) <strong>prima</strong> dell’esportazione</li>
+</ul></li>
+</ul>
+<div class="callout callout-note callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Nota</strong></p>
+</div>
+<div class="callout-content">
+<p>Il diagramma CIE serve a <strong>capire</strong>, non a lavorare: in pratica lavoriamo sempre in RGB</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-35-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="lightroom-perché-uno-spazio-interno-ampio" class="slide level2">
+<h2>Lightroom: perché uno spazio interno ampio</h2>
+<div class="columns">
+<div class="column smaller">
+<ul>
+<li>Lightroom lavora in un RGB <strong>molto esteso</strong> (simile a ProPhoto, lineare): l’utente <strong>non sceglie</strong> questo spazio</li>
+<li>Serve a:
+<ul>
+<li>evitare il clipping dei colori durante l’editing</li>
+<li>conservare le saturazioni elevate del RAW</li>
+</ul></li>
+<li>Il problema nasce <strong>solo in esportazione</strong>: conversione verso sRGB (o la stampante) → compressione o clipping</li>
+<li>Uno spazio ampio <strong>richiede più bit</strong>: gli stessi livelli coprono più colori, quindi due livelli vicini sono più distanti</li>
+<li>Con 8 bit, una curva ripida su una sfumatura (cielo) produce <strong>bande</strong> (<em>posterizzazione</em>): in quel tratto ci sono circa 26 livelli a 8 bit contro 6.554 a 16 bit</li>
+</ul>
+<div class="callout callout-warning callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Avviso</strong></p>
+</div>
+<div class="callout-content">
+<p>Per uno spazio ampio (ProPhoto, Adobe RGB) servono <strong>16 bit</strong>: esporta in TIFF 16 bit se l’immagine deve essere ancora modificata</p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="panel-tabset">
+<ul id="tabset-7" class="panel-tabset-tabby"><li><a data-tabby-default="" href="#tabset-7-1">Sfumatura</a></li><li><a href="#tabset-7-2">Profilo</a></li></ul>
+<div class="tab-content">
+<div id="tabset-7-1">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-37-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+<div id="tabset-7-2">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-38-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></div>
+</section>
+<section id="messaggi-chiave-da-portare-a-casa" class="slide level2">
+<h2>Messaggi chiave da portare a casa</h2>
+<ul>
+<li>Il colore è una <strong>costruzione percettiva</strong>: RGB funziona perché l’occhio è tricromatico</li>
+<li>I numeri RGB hanno senso solo con un <strong>profilo</strong>: senza, i colori sono ambigui</li>
+<li>Il sensore misura <strong>luce</strong>, non colore: il colore nasce dalla CFA e dall’interpolazione</li>
+<li>Il RAW conserva tutta l’informazione (bit, gamma dinamica, WB reversibile); il JPEG è una <strong>copia sviluppata e compressa</strong></li>
+<li>WB e profili sono <strong>fondamentali</strong>, non opzionali: il WB va fatto per primo, sui dati lineari</li>
+<li>Il gamut è un <strong>vincolo fisico</strong>, non un’opinione: lavora in uno spazio ampio a 16 bit, controlla l’uscita con la prova colore</li>
+</ul>
+</section>
+<section id="esercitazione-guidata-lightroom" class="slide level2">
+<h2>Esercitazione guidata (Lightroom)</h2>
+<div class="columns">
+<div class="column smaller">
+<p><strong>Stesso file RAW</strong>, tre versioni (copie virtuali):</p>
+<ol type="1">
+<li>WB <strong>automatico</strong></li>
+<li>WB <strong>manuale</strong>: pipetta su un oggetto neutro (grigio o bianco non saturo)</li>
+<li>Saturazione <strong>+</strong> Vividezza, poi <em>Prova colore</em> in sRGB con l’avviso di gamut</li>
+</ol>
+<p>Per ogni versione osserva l’<strong>istogramma</strong>:</p>
+<ul>
+<li>il WB <strong>riallinea</strong> i canali (le tre curve si sovrappongono sui neutri)</li>
+<li>la saturazione li <strong>separa</strong></li>
+<li>l’esportazione applica i <strong>vincoli del gamut</strong></li>
+</ul>
+<div class="callout callout-important callout-titled callout-style-default">
+<div class="callout-body">
+<div class="callout-title">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<p><strong>Domanda chiave</strong></p>
+</div>
+<div class="callout-content">
+<p>Cosa è cambiato <strong>nei numeri</strong>, non solo nell’immagine? Lightroom è <em>non distruttivo</em>, ma <strong>non è neutro</strong></p>
+</div>
+</div>
+</div>
+</div><div class="column">
+<div class="cell">
+<div class="cell-output-display">
+<div>
+<figure>
+<p><img data-src="colore_files/figure-revealjs/unnamed-chunk-40-1.png" width="1500"></p>
+</figure>
+</div>
+</div>
+</div>
+</div></div>
 
 
 </section></section>
@@ -1199,7 +1581,7 @@ Paolo Bosetti
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="../site_libs/quarto-contrib/quarto-project/witnessjournal/wj-icon.png" alt="Witness Journal" class="slide-logo"></p>
 <div class="footer footer-default">
-<p>MADS — <a href="..">https://witnessjournal.github.io/ImmagineDigitale</a></p>
+<p>WJ Trento — <a href="..">https://witnessjournal.github.io/ImmagineDigitale</a></p>
 </div>
 </div></div>
 

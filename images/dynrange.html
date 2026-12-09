@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gamma dinamica e profondità di colore</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap">
+<style>
+:root{--ink:#1d1d1f;--mute:#77777c;--line:#c9c9cc;--red:#910900}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--ink);font:13px/1.25 "Roboto Condensed",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:auto 1fr auto auto;height:100%;border:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 10px;padding:8px 10px;border-bottom:1px solid var(--line)}
+.ctl>span{color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.row{grid-column:2/-1;display:flex;gap:14px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:4px;overflow:hidden}
+.seg button{font:inherit;padding:2px 8px;border:0;border-left:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+input[type=range]{width:100%;accent-color:var(--red)}
+output{font-variant-numeric:tabular-nums;min-width:4.2em;text-align:right}
+canvas{display:block;width:100%;height:100%}
+.pane{position:relative;min-height:0}
+#ramp{height:74px;cursor:ew-resize;touch-action:none;border-top:1px solid var(--line)}
+.read{padding:5px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ctl">
+    <span>Esposizione</span><input id="ev" type="range" min="-6" max="4" step="0.5" value="0"><output id="evo"></output>
+    <span>Pozzetto</span>
+    <div class="row">
+      <div class="seg" data-k="fwc"><button data-v="6000">6 000 e⁻</button><button data-v="15000">15 000</button><button data-v="50000">50 000</button></div>
+      <span style="color:var(--mute);font-size:11px;text-transform:uppercase;letter-spacing:.04em">ADC</span>
+      <div class="seg" data-k="bits"><button data-v="8">8</button><button data-v="10">10</button><button data-v="12">12</button><button data-v="14">14 bit</button></div>
+    </div>
+  </div>
+  <div class="pane" id="pm"><canvas id="cm"></canvas></div>
+  <div class="pane" id="ramp"><canvas id="cr"></canvas></div>
+  <div class="read" id="read"></div>
+</div>
+<script>
+// ---------- modello ----------
+const READ_NOISE = 3;                      // e⁻, rumore di lettura
+const SCENE_STOPS = 16, E_TOP = 40000;     // la scena copre 16 stop; il punto più chiaro a esposizione 0 vale 40 000 e⁻
+const S = { fwc: 15000, bits: 12, ev: 0, t: 0.8 };
+const electrons = (t) => E_TOP * 2 ** (S.ev + SCENE_STOPS * (t - 1));
+const levels = () => 2 ** S.bits;
+const dnOf = (e) => Math.max(0, Math.min(levels() - 1, Math.round((Math.min(e, S.fwc) / S.fwc) * (levels() - 1))));
+const drStops = () => Math.log2(S.fwc / READ_NOISE);
+// numeri casuali fissi: il rumore non "bolle" quando si cambiano i parametri
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+const NOISE = Float32Array.from({ length: 600 * 48 }, gauss);
+const DOTS = Array.from({ length: 260 }, () => [rnd(), rnd()]);
+
+// ---------- disegno ----------
+const cm = document.getElementById("cm"), cr = document.getElementById("cr");
+let M, R;
+function size(cv) {
+  const r = cv.parentElement.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { g, w: r.width, h: r.height, dpr };
+}
+const fmtN = (v) => Math.round(v).toLocaleString("it-IT");
+const fmt = (v, d = 1) => v.toFixed(d).replace(".", ",");
+const font = (px, bold) => `${bold ? 700 : 400} ${px}px "Roboto Condensed",sans-serif`;
+
+function drawMain() {
+  const { g, w, h } = M;
+  g.clearRect(0, 0, w, h);
+  const eRaw = electrons(S.t), e = Math.min(eRaw, S.fwc), dn = dnOf(eRaw);
+  // --- il pozzetto ---
+  const cx = 78, top = 34, bot = h - 74, ww = 112 * Math.sqrt(S.fwc / 50000), x0 = cx - ww / 2;
+  const fillH = (bot - top) * (e / S.fwc);
+  g.fillStyle = "#dbe7f5"; g.fillRect(x0, bot - fillH, ww, fillH);
+  g.fillStyle = "#2456c4";
+  const n = Math.round(DOTS.length * (e / S.fwc));
+  for (let i = 0; i < n; i++) { const [a, b] = DOTS[i]; g.beginPath(); g.arc(x0 + 3 + a * (ww - 6), bot - 3 - b * Math.max(0, fillH - 6), 1.5, 0, 7); g.fill(); }
+  g.strokeStyle = "#1d1d1f"; g.lineWidth = 2.2; g.beginPath(); g.moveTo(x0, top); g.lineTo(x0, bot); g.lineTo(x0 + ww, bot); g.lineTo(x0 + ww, top); g.stroke();
+  g.font = font(11); g.fillStyle = "#77777c"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  g.fillText(`capacità ${fmtN(S.fwc)} e⁻`, cx, top - 18);
+  if (eRaw > S.fwc) {                                   // trabocca: saturazione
+    g.fillStyle = "#2456c4";
+    for (let i = 0; i < 7; i++) { const s = i % 2 ? 1 : -1, k = Math.floor(i / 2); g.beginPath(); g.arc(cx + s * (ww / 2 + 4 + k * 3), top + 4 + k * 9, 1.6, 0, 7); g.fill(); }
+    g.font = font(12, true); g.fillStyle = "#910900"; g.fillText("saturo: trabocca", cx, top - 4);
+  }
+  // livello e rumore di lettura
+  const yl = bot - fillH;
+  g.strokeStyle = "#910900"; g.lineWidth = 1; g.setLineDash([3, 2]); g.beginPath(); g.moveTo(x0 + ww + 2, yl); g.lineTo(x0 + ww + 10, yl); g.stroke(); g.setLineDash([]);
+  g.font = font(11, true); g.fillStyle = "#1d1d1f"; g.textAlign = "left"; g.textBaseline = "middle";
+  g.fillText(`${fmtN(e)} e⁻`, x0 + ww + 12, Math.max(top + 6, Math.min(bot - 6, yl)));
+  g.font = font(10); g.fillStyle = "#77777c"; g.fillText(`rumore ${READ_NOISE} e⁻`, x0 + ww + 12, bot + 1);
+  // --- il convertitore: i bit del numero ---
+  const bw = Math.min(11, 150 / S.bits), bx = cx - (S.bits * bw) / 2, by = bot + 18;
+  g.textAlign = "center"; g.textBaseline = "alphabetic"; g.font = font(11); g.fillStyle = "#1d1d1f";
+  g.fillText(`ADC → DN ${fmtN(dn)} su ${fmtN(levels() - 1)}`, cx, by - 5);
+  for (let i = 0; i < S.bits; i++) {
+    const on = (dn >> (S.bits - 1 - i)) & 1;
+    g.fillStyle = on ? "#1d1d1f" : "#fff"; g.fillRect(bx + i * bw + 0.5, by, bw - 1, 13);
+    g.strokeStyle = "#1d1d1f"; g.lineWidth = 1; g.strokeRect(bx + i * bw + 0.5, by, bw - 1, 13);
+  }
+  g.font = font(10); g.fillStyle = "#77777c"; g.fillText(`${S.bits} bit = ${fmtN(levels())} livelli`, cx, by + 28);
+
+  // --- livelli per stop ---
+  const X = 196, Y = 30, rows = 15, rh = (h - Y - 14) / rows, barX = X + 26, barW = w - barX - 46;
+  g.textAlign = "left"; g.font = font(11, true); g.fillStyle = "#1d1d1f"; g.textBaseline = "alphabetic";
+  g.fillText("livelli dell'ADC per ogni stop, dalla saturazione in giù", X, Y - 12);
+  const toneStop = eRaw >= S.fwc ? 0 : Math.ceil(Math.log2(S.fwc / Math.max(eRaw, 1e-9)) - 1e-9);
+  const dr = drStops();
+  for (let k = 1; k <= rows; k++) {
+    const y = Y + (k - 1) * rh, lv = levels() / 2 ** k, below = k > dr + 1e-9;
+    if (below) {
+      g.save(); g.beginPath(); g.rect(X, y, w - X - 4, rh); g.clip(); g.strokeStyle = "#e3e3e6"; g.lineWidth = 1;
+      for (let s = -rh; s < w; s += 5) { g.beginPath(); g.moveTo(X + s, y + rh); g.lineTo(X + s + rh, y); g.stroke(); }
+      g.restore();
+    }
+    g.font = font(10); g.fillStyle = "#77777c"; g.textBaseline = "middle"; g.textAlign = "right";
+    g.fillText(String(k), barX - 6, y + rh / 2);
+    if (lv >= 1) {
+      const bwid = Math.max(2, ((Math.log2(lv) + 1) / 14) * barW);
+      g.fillStyle = below ? "#c9c9cc" : "#55555a"; g.fillRect(barX, y + 2, bwid, rh - 4);
+      g.textAlign = "left"; g.fillStyle = below ? "#99999e" : "#1d1d1f"; g.fillText(fmtN(lv), barX + bwid + 4, y + rh / 2);
+    } else { g.textAlign = "left"; g.fillStyle = "#910900"; g.fillText("< 1: nero", barX, y + rh / 2); }
+    if (k === toneStop) { g.strokeStyle = "#910900"; g.lineWidth = 1.6; g.strokeRect(X + 0.5, y + 0.5, w - X - 5, rh - 1); }
+  }
+  // soglia del rumore di lettura = gamma dinamica
+  const yd = Y + Math.min(dr, rows) * rh;
+  if (dr < rows) {
+    g.strokeStyle = "#910900"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(X, yd); g.lineTo(w - 4, yd); g.stroke();
+    g.font = font(10, true); g.fillStyle = "#910900"; g.textAlign = "right"; g.textBaseline = "bottom";
+    g.fillText(`rumore: gamma dinamica ${fmt(dr)} stop`, w - 6, yd - 1);
+  }
+}
+
+function drawRamp() {
+  const { g, w, h, dpr } = R;
+  g.clearRect(0, 0, w, h);
+  const x0 = 10, x1 = w - 10, y0 = 16, y1 = h - 20, W = Math.round((x1 - x0) * dpr), Hh = Math.round((y1 - y0) * dpr);
+  const img = g.createImageData(W, Hh), L = levels() - 1;
+  for (let i = 0; i < W; i++) {
+    const t = i / (W - 1), e = electrons(t), sigma = Math.sqrt(e + READ_NOISE ** 2);
+    for (let j = 0; j < Hh; j++) {
+      const noisy = e + sigma * NOISE[(i % 600) * 48 + (j % 48)];
+      const dn = dnOf(Math.max(0, noisy));
+      // ombre schiarite forte: ogni stop del sensore occupa lo stesso passo di grigio (14 stop visibili)
+      const v = dn <= 0 ? 0 : Math.max(0, Math.min(1, (Math.log2(dn / L) + 14) / 14));
+      const k = (j * W + i) * 4, c = Math.round(255 * v);
+      img.data[k] = img.data[k + 1] = img.data[k + 2] = c; img.data[k + 3] = 255;
+    }
+  }
+  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.putImageData(img, Math.round(x0 * dpr), Math.round(y0 * dpr)); g.restore();
+  g.strokeStyle = "#1d1d1f"; g.lineWidth = 1; g.strokeRect(x0 + 0.5, y0 + 0.5, x1 - x0 - 1, y1 - y0 - 1);
+  // tacche di stop della scena e zone perse
+  g.font = font(10); g.fillStyle = "#77777c"; g.textAlign = "center"; g.textBaseline = "top";
+  for (let s = 0; s <= SCENE_STOPS; s++) { const x = x0 + (s / SCENE_STOPS) * (x1 - x0); g.fillStyle = "#99999e"; g.fillRect(x, y1, 1, 4); }
+  const xs = (e) => x0 + (1 + (Math.log2(e / E_TOP) - S.ev) / SCENE_STOPS) * (x1 - x0);
+  const xc = xs(S.fwc), xn = xs(READ_NOISE);
+  g.fillStyle = "#910900"; g.textBaseline = "alphabetic"; g.font = font(10, true);
+  if (xc < x1) { g.fillRect(Math.max(x0, xc), y0 - 4, x1 - Math.max(x0, xc), 3); g.textAlign = "right"; g.fillText("saturo", x1, y0 - 6); }
+  if (xn > x0) { g.fillRect(x0, y0 - 4, Math.min(x1, xn) - x0, 3); g.textAlign = "left"; g.fillText("sotto il rumore", x0, y0 - 6); }
+  g.textAlign = "center"; g.fillStyle = "#77777c"; g.font = font(10); g.textBaseline = "top";
+  g.fillText(`scena di ${SCENE_STOPS} stop, ombre fortemente schiarite · trascina per scegliere un tono`, (x0 + x1) / 2, y1 + 5);
+  // tono scelto
+  const xt = x0 + S.t * (x1 - x0);
+  g.strokeStyle = "#910900"; g.lineWidth = 2; g.beginPath(); g.moveTo(xt, y0 - 2); g.lineTo(xt, y1 + 2); g.stroke();
+}
+
+function draw() {
+  if (!M) return;
+  drawMain(); drawRamp();
+  const eRaw = electrons(S.t), dr = drStops();
+  document.getElementById("evo").textContent = (S.ev >= 0 ? "+" : "−") + fmt(Math.abs(S.ev)) + " EV";
+  const lim = S.bits < dr ? ` · ADC ${S.bits} bit: al più ~${S.bits} stop` : "";
+  document.getElementById("read").innerHTML = `gamma dinamica <b>${fmt(dr)} stop</b> = log₂(${fmtN(S.fwc)} / ${READ_NOISE})${lim} · tono: <b>${eRaw >= S.fwc ? "saturo" : fmtN(eRaw) + " e⁻"}</b>`;
+}
+
+// ---------- controlli ----------
+function sync() { document.querySelectorAll(".seg").forEach((sg) => sg.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(S[sg.dataset.k]) === b.dataset.v))); }
+document.querySelectorAll(".seg").forEach((sg) => sg.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; S[sg.dataset.k] = +b.dataset.v; sync(); draw(); }));
+document.getElementById("ev").addEventListener("input", (e) => { S.ev = +e.target.value; draw(); });
+const rampEl = document.getElementById("ramp");
+const pick = (e) => { const r = rampEl.getBoundingClientRect(); S.t = Math.max(0, Math.min(1, (e.clientX - r.left - 10) / (r.width - 20))); draw(); };
+rampEl.addEventListener("pointerdown", (e) => { rampEl.setPointerCapture(e.pointerId); pick(e); });
+rampEl.addEventListener("pointermove", (e) => { if (e.buttons) pick(e); });
+new ResizeObserver(() => { M = size(cm); R = size(cr); draw(); }).observe(document.querySelector(".app"));
+sync();
+document.fonts?.ready.then(draw);
+// controllo: con 14 bit e pozzetto da 50 000 e⁻ la gamma dinamica è log2(50000/3) ≈ 14,0 stop
+console.assert(Math.abs(Math.log2(50000 / 3) - 14.02) < 0.01);
+</script>
+</body>
+</html>

@@ -222,12 +222,13 @@ OK, servono e bastano tre componenti. Ma come **misuriamo** e **rappresentiamo**
 ## Lo spazio-colore CIE
 
 :::columns
-:::column
+:::{.column .smaller}
 Lo spazio colore CIE rappresenta cioè le intensità di tre componenti *estreme* corrispondenti a:
 
-* $X$: [rosso-viola]{.bred} ipersaturo, con due lunghezze d'onda a 450 nm e 600 nm
-* $Y$: [verde]{.bgreen} ipersaturo, a 520 nm
-* $Z$: [blu]{.bblue} ipersaturo, a 477 nm
+* $X$, $Y$, $Z$ sono primari **immaginari**: nessuna luce reale li produce, scelti perché ogni colore visibile abbia coordinate positive
+* $X$: tendente al [rosso-viola]{.bred}; la sua curva di sensibilità ha due picchi, a circa 445 e 600 nm
+* $Y$: tendente al [verde]{.bgreen}; coincide con la **luminanza** (sensibilità dell'occhio, picco a 555 nm)
+* $Z$: tendente al [blu]{.bblue}; picco a circa 445 nm
 
 Per rappresentarli su un **piano 2-D** si può usare la sezione del cubo con **intensità complessiva uniforme e uguale a 1**
 :::
@@ -264,7 +265,7 @@ Non tutto lo spazio CIE è comunque percepibile: sul contorno della sezione si r
 * Il punto marcato *D65* è detto **illuminante CIE** e corrisponde al bianco percepito dalla radiazione riflessa da una superficie bianca illuminata da luce diurna media
 * Il contorno a campana riporta i **colori spettrali** (dall'indaco al rosso)
 * Il segmento in basso riporta i **colori non-spettrali** (*porpore*)
-* Tutti i colori sul piano CIE hanno la stessa **luminanza**, mentre la saturazione cresce da D65 verso il bordo
+* I colori sul piano CIE hanno la stessa **intensità complessiva** $X+Y+Z$, non la stessa luminanza (che è $Y$): il piano separa la **cromaticità** $(x, y)$ dalla luminosità, e la saturazione cresce da D65 verso il bordo
 * Quindi posso rappresentare lo stesso spazio colore anche come *hue*, *saturation*, *luminance* (**HSL**), cioè *tinta*, *saturazione* e *luminanza*
 
 :::callout-warning
@@ -492,6 +493,38 @@ Esistono ancche i sensori **Foveon** (Sigma) che non hanno una CFA, ma tre fotos
 :::
 
 
+## Profondità di colore e gamma dinamica
+
+:::columns
+:::{.column .smaller}
+- Ogni fotosito è un **pozzetto** che raccoglie elettroni fino alla sua **capacità** (*full-well*): oltre, **satura** e le luci sono perse
+- Sul fondo c'è il **rumore di lettura** (pochi e⁻): sotto quel livello il segnale non si distingue
+- **Gamma dinamica** = $\log_2(\text{capacità}/\text{rumore})$ in stop: pixel più grandi → pozzetti più profondi → più stop
+- L'**ADC** converte la carica in un numero a $N$ bit: $2^N$ livelli (8 bit = 256, 14 bit = 16 384)
+- La risposta è lineare: lo stop più chiaro usa **metà** dei livelli, ogni stop sotto la metà del precedente → con pochi bit le ombre hanno pochi livelli (**posterizzazione**) o diventano nere
+- Servono almeno tanti bit quanti stop: ~14 bit per ~14 stop
+:::
+
+:::column
+<iframe src="../images/dynrange.html" title="Pozzetto, rumore e bit dell'ADC" width="100%" height="560" style="border:0"></iframe>
+:::
+:::
+
+## ISO e sensibilità
+
+:::columns
+:::{.column .smaller}
+- Gli ISO non cambiano la sensibilità del sensore: sono il **guadagno** di un amplificatore tra pozzetto e ADC
+- Raddoppiando gli ISO l'ADC va a fondo scala con **metà** degli elettroni: si perde uno stop di **luci** e la gamma dinamica cala
+- Il rumore dipende soprattutto dalla **luce raccolta** (rumore fotonico, $\sqrt{N}$): con poca luce l'immagine è rumorosa a qualunque ISO
+- Il guadagno riduce solo il rumore aggiunto **a valle**: alzare gli ISO è meglio che schiarire in post, ma di poco (sensori quasi *ISO-invarianti*)
+- Quindi: raccogli più luce possibile (tempo, diaframma) e usa gli ISO solo per la luminosità finale
+:::
+
+:::column
+<iframe src="../images/iso.html" title="ISO: guadagno tra pozzetto e ADC" width="100%" height="560" style="border:0"></iframe>
+:::
+:::
 
 ## Interpolazione, o "sviluppo RAW"
 
@@ -504,15 +537,6 @@ left
 ![](../images/xtrans-3.png){width=400px fig-align="center"}
 :::
 :::
-
-
-## Profindità di colore (bit)
-
-
-## Gamma dinamica
-
-
-## ISO e sensibilità
 
 
 ## Formati RAW

@@ -5,6 +5,8 @@ project:
     - images/aperture.html
     - images/cie3d.html
     - images/cms.html
+    - images/dynrange.html
+    - images/iso.html
 
 website:
   description: "Materiale corsi di fotografia digitale e post-produzione"

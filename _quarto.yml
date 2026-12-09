@@ -23,8 +23,8 @@ website:
         menu:
           - href: presentations/colore.qmd
             text: "Teoria del colore"
-          - href: presentations/intro.qmd
-            text: "Sensore fotografico"
+          # - href: presentations/intro.qmd
+          #   text: "Sensore fotografico"
     right:
       - href: about.qmd
         text: "{{< bi question-circle-fill >}} About"

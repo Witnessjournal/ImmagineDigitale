@@ -8,6 +8,7 @@ project:
     - images/dynrange.html
     - images/iso.html
     - images/wb.html
+    - images/wave.html
 
 website:
   description: "Materiale corsi di fotografia digitale e post-produzione"

@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La luce: un'onda elettromagnetica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@400;700&display=swap">
+<style>
+:root{--ink:#1d1d1f;--mute:#77777c;--line:#c9c9cc;--red:#910900}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;color:var(--ink);font:13px/1.25 "Roboto Condensed",system-ui,sans-serif}
+.app{display:grid;grid-template-rows:auto auto 1fr auto;height:100%;border:1px solid var(--line)}
+.ctl{display:grid;grid-template-columns:auto 1fr auto auto 1fr auto;align-items:center;gap:6px 10px;padding:8px 10px 4px}
+.ctl>span{color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+input[type=range]{width:100%;accent-color:var(--red)}
+#lam{accent-color:var(--lam,#910900)}
+output{font-variant-numeric:tabular-nums;min-width:3.6em;text-align:right}
+.presets{display:flex;gap:6px;padding:2px 10px 8px;flex-wrap:wrap;align-items:center;border-bottom:1px solid var(--line)}
+.presets>span{color:var(--mute);text-transform:uppercase;font-size:11px;letter-spacing:.04em;margin-right:2px}
+.presets button{font:inherit;font-size:12px;padding:3px 9px;border:1px solid var(--line);background:#fff;border-radius:12px;cursor:pointer;color:var(--ink)}
+.presets button[aria-pressed=true]{border-color:var(--red);color:var(--red);font-weight:700}
+.presets .play{margin-left:auto;border-color:var(--ink);min-width:5.5em}
+.pane{position:relative;min-height:0}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#cv{cursor:grab}
+#cv:active{cursor:grabbing}
+.legend{position:absolute;left:10px;bottom:6px;font-size:11px;color:var(--mute);line-height:1.5;pointer-events:none}
+.legend i{display:inline-block;width:20px;height:0;vertical-align:middle;margin-right:4px;border-top:2px solid}
+.read{padding:6px 10px;border-top:1px solid var(--line);font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.read b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="ctl">
+    <span>Colore</span><input id="lam" type="range" min="380" max="700" step="5" value="620"><output id="lamo"></output>
+    <span>Fase φ</span><input id="phi" type="range" min="-180" max="180" step="5" value="90"><output id="phio"></output>
+    <span>Ampiezza x</span><input id="ax" type="range" min="0" max="1" step="0.05" value="0.8"><output id="axo"></output>
+    <span>Ampiezza y</span><input id="ay" type="range" min="0" max="1" step="0.05" value="0.8"><output id="ayo"></output>
+  </div>
+  <div class="presets" id="presets">
+    <span>Polarizzazione</span>
+    <button data-p="0,1,0">verticale</button>
+    <button data-p="1,0,0">orizzontale</button>
+    <button data-p="0.75,0.75,0">lineare 45°</button>
+    <button data-p="0.8,0.8,90">circolare</button>
+    <button data-p="1,0.5,60">ellittica</button>
+    <button class="play" id="play">❚❚ pausa</button>
+  </div>
+  <div class="pane" id="pane"><canvas id="cv"></canvas>
+    <div class="legend"><i style="border-color:#1a8a2e"></i>componente x<br><i style="border-color:#2456c4"></i>componente y<br><i id="legE" style="border-color:#000;border-top-width:3px"></i>campo risultante<br>trascina: ruota la vista · doppio clic: vista iniziale</div>
+  </div>
+  <div class="read" id="read"></div>
+</div>
+<script>
+// ---------- fisica ----------
+// E(z, t) = (Ax·cos(k z − ω t), Ay·cos(k z − ω t + φ)): due oscillazioni perpendicolari, stessa frequenza
+const S = { lam: 620, phi: 90, ax: 0.8, ay: 0.8, t: 0, run: true };
+const VIEW0 = { yaw: (125 * Math.PI) / 180, pitch: (-20 * Math.PI) / 180 };   // vista iniziale
+const V = { ...VIEW0 };
+const C = 299792458;
+const field = (u) => [S.ax * Math.cos(u), S.ay * Math.cos(u + (S.phi * Math.PI) / 180)];   // u = k z − ω t
+
+// colore approssimato di una lunghezza d'onda (sRGB), con attenuazione ai bordi del visibile
+function lamRGB(l) {
+  let r = 0, g = 0, b = 0;
+  if (l < 440) { r = (440 - l) / 60; b = 1; } else if (l < 490) { g = (l - 440) / 50; b = 1; }
+  else if (l < 510) { g = 1; b = (510 - l) / 20; } else if (l < 580) { r = (l - 510) / 70; g = 1; }
+  else if (l < 645) { r = 1; g = (645 - l) / 65; } else r = 1;
+  const f = l < 420 ? 0.35 + 0.65 * (l - 380) / 40 : l > 645 ? 0.35 + 0.65 * (700 - l) / 55 : 1;
+  return [r, g, b].map((v) => Math.round(255 * (v * f) ** 0.8));
+}
+const lamCSS = (l, a = 1) => `rgba(${lamRGB(l).join(",")},${a})`;
+const LAM_NAME = (l) => l < 450 ? "violetto" : l < 490 ? "blu" : l < 520 ? "ciano" : l < 565 ? "verde" : l < 590 ? "giallo" : l < 625 ? "arancio" : "rosso";
+
+function polarization() {
+  const p = (S.phi * Math.PI) / 180, e = 0.03;
+  if (S.ax < e && S.ay < e) return "nessun campo";
+  if (S.ax < e || S.ay < e || Math.abs(Math.sin(p)) < e) {
+    const ang = Math.round((Math.atan2(S.ay * Math.sign(Math.cos(p) || 1), S.ax) * 180) / Math.PI);
+    return `lineare, ${S.ax < e ? 90 : S.ay < e ? 0 : ang}°`;
+  }
+  const verso = Math.sin(p) > 0 ? "antiorario" : "orario";     // visto da chi riceve l'onda
+  return Math.abs(S.ax - S.ay) < e && Math.abs(Math.cos(p)) < e ? `circolare, verso ${verso}` : `ellittica, verso ${verso}`;
+}
+
+// ---------- disegno ----------
+const cv = document.getElementById("cv");
+let D;
+function size() {
+  const r = cv.parentElement.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  D = { g, w: r.width, h: r.height };
+}
+const font = (px, bold) => `${bold ? 700 : 400} ${px}px "Roboto Condensed",sans-serif`;
+function arrow(g, x0, y0, x1, y1, col, lw = 1.4, head = 6) {
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0);
+  g.strokeStyle = g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  if (L < 3) return;
+  const h = Math.min(head, L * 0.45);
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - h * Math.cos(a - 0.4), y1 - h * Math.sin(a - 0.4)); g.lineTo(x1 - h * Math.cos(a + 0.4), y1 - h * Math.sin(a + 0.4)); g.fill();
+}
+
+function draw() {
+  if (!D) return;
+  const { g, w, h } = D;
+  g.clearRect(0, 0, w, h);
+  // vista 3-D: z lungo la propagazione, x e y le due componenti trasversali
+  // a destra il riquadro "visto lungo z", a sinistra la vista 3-D
+  const inset = Math.min(180, h * 0.5, w * 0.27);
+  // vista ortografica: rotazione attorno alla verticale (yaw), poi attorno all'orizzontale dello schermo (pitch)
+  const cyw = Math.cos(V.yaw), syw = Math.sin(V.yaw), cp = Math.cos(V.pitch), sp = Math.sin(V.pitch);
+  const LZ = 4.6;                                    // lunghezza del raggio in unità di ampiezza
+  const CAM = 12;                                    // distanza della camera (unità di ampiezza): prospettiva leggera
+  const raw = (x, y, z) => {
+    const Z = (z - 0.5) * LZ, d = -x * syw + Z * cyw;
+    const near = -(y * sp + d * cp), f = CAM / (CAM - near);   // i punti più vicini appaiono più grandi
+    return [f * (x * cyw + Z * syw), -f * (y * cp - d * sp)];
+  };
+  // scala e centra la scena perché stia nello spazio a sinistra del riquadro, a qualunque angolo
+  const box = [-1.35, 1.35].flatMap((x) => [-1.35, 1.35].flatMap((y) => [0, 1.08].map((z) => raw(x, y, z))));
+  const bx = box.map((p) => p[0]), by = box.map((p) => p[1]);
+  const aw = w - inset - 90, ah = h - 60;   // margine per le etichette degli assi
+  const sc = Math.min(aw / (Math.max(...bx) - Math.min(...bx)), ah / (Math.max(...by) - Math.min(...by)));
+  const ox = 40 + aw / 2 - (sc * (Math.max(...bx) + Math.min(...bx))) / 2, oy = h / 2 - (sc * (Math.max(...by) + Math.min(...by))) / 2;
+  const P = (x, y, z) => { const [a, b] = raw(x, y, z); return [ox + sc * a, oy + sc * b]; };
+  const NM = 1650;                                   // tratto di raggio mostrato, in nm
+  const k = (2 * Math.PI * NM) / S.lam;              // radianti per unità di z (0..1)
+  const u = (z) => k * z - S.t;                      // fase lungo il raggio
+
+  // piani delle due componenti
+  const plane = (pts, fill, stroke) => { g.fillStyle = fill; g.strokeStyle = stroke; g.lineWidth = 1; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...p) : g.moveTo(...p))); g.closePath(); g.fill(); g.stroke(); };
+  plane([P(0, -1.2, 0), P(0, 1.2, 0), P(0, 1.2, 1), P(0, -1.2, 1)], "rgba(36,86,196,.06)", "rgba(36,86,196,.35)");
+  plane([P(-1.2, 0, 0), P(1.2, 0, 0), P(1.2, 0, 1), P(-1.2, 0, 1)], "rgba(26,138,46,.06)", "rgba(26,138,46,.35)");
+
+  // assi, con l'etichetta oltre la punta nella direzione dell'asse sullo schermo (leggibile a ogni rotazione)
+  g.font = font(13, true);
+  const axis = (from, tip, text, lw, head) => {
+    arrow(g, ...from, ...tip, "#1d1d1f", lw, head);
+    const dx = tip[0] - from[0], dy = tip[1] - from[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const off = 12 + (Math.abs(ux) * g.measureText(text).width) / 2 + Math.abs(uy) * 8;   // distanza dalla punta: spazio libero + mezza etichetta
+    g.fillStyle = "#1d1d1f"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(text, tip[0] + ux * off, tip[1] + uy * off);
+  };
+  axis(P(0, 0, -0.04), P(0, 0, 1.06), "z: propagazione", 1.6, 9);
+  axis(P(0, -1.25, 0), P(0, 1.3, 0), "y", 1.2, 7);
+  axis(P(-1.25, 0, 0), P(1.35, 0, 0), "x", 1.2, 7);
+
+  // curve: componente x (nel piano y = 0), componente y (nel piano x = 0), campo risultante
+  const N = 360, curve = (f, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); for (let i = 0; i <= N; i++) { const z = i / N, p = f(z); i ? g.lineTo(...p) : g.moveTo(...p); } g.stroke(); };
+  curve((z) => P(field(u(z))[0], 0, z), "#1a8a2e", 1.6);
+  curve((z) => P(0, field(u(z))[1], z), "#2456c4", 1.6);
+  // vettori del campo a intervalli regolari (frecce dal raggio alla punta)
+  const step = S.lam / NM / 8;
+  for (let z = (((S.t / k) % step) + step) % step; z <= 1; z += step) {
+    const [x, y] = field(u(z));
+    arrow(g, ...P(0, 0, z), ...P(x, y, z), "rgba(29,29,31,.55)", 1, 5);
+  }
+  curve((z) => { const [x, y] = field(u(z)); return P(x, y, z); }, lamCSS(S.lam), 3.2);
+  // il vettore all'origine, in evidenza
+  const [x0, y0] = field(u(0));
+  arrow(g, ...P(0, 0, 0), ...P(x0, y0, 0), "#910900", 2.4, 8);
+
+  // --- riquadro: il campo visto lungo z (chi riceve l'onda) ---
+  const R = inset / 2 - 20, cx = w - inset / 2 - 8, cy = h / 2;
+  g.fillStyle = "rgba(255,255,255,.92)"; g.strokeStyle = "#c9c9cc"; g.lineWidth = 1;
+  g.fillRect(cx - inset / 2, cy - inset / 2, inset, inset); g.strokeRect(cx - inset / 2 + 0.5, cy - inset / 2 + 0.5, inset - 1, inset - 1);
+  g.strokeStyle = "#e2e2e5"; g.beginPath(); g.moveTo(cx - R - 4, cy); g.lineTo(cx + R + 4, cy); g.moveTo(cx, cy - R - 4); g.lineTo(cx, cy + R + 4); g.stroke();
+  g.font = font(10, true); g.fillStyle = "#77777c"; g.textAlign = "center"; g.textBaseline = "bottom";
+  g.fillText("VISTO DA CHI RICEVE L'ONDA", cx, cy - inset / 2 - 4);
+  g.textAlign = "center"; g.textBaseline = "middle"; g.font = font(12, true);
+  g.fillText("x", cx + R + 12, cy); g.fillText("y", cx, cy - R - 11);
+  // traiettoria della punta del campo in un periodo
+  g.strokeStyle = lamCSS(S.lam); g.lineWidth = 2.2; g.beginPath();
+  for (let i = 0; i <= 120; i++) { const [x, y] = field((i / 120) * 2 * Math.PI); i ? g.lineTo(cx + R * x, cy - R * y) : g.moveTo(cx + R * x, cy - R * y); }
+  g.stroke();
+  // proiezioni sulle due componenti e vettore attuale
+  g.setLineDash([3, 3]); g.lineWidth = 1;
+  g.strokeStyle = "#1a8a2e"; g.beginPath(); g.moveTo(cx + R * x0, cy); g.lineTo(cx + R * x0, cy - R * y0); g.stroke();
+  g.strokeStyle = "#2456c4"; g.beginPath(); g.moveTo(cx, cy - R * y0); g.lineTo(cx + R * x0, cy - R * y0); g.stroke();
+  g.setLineDash([]);
+  arrow(g, cx, cy, cx + R * x0, cy, "#1a8a2e", 1.6, 5);
+  arrow(g, cx, cy, cx, cy - R * y0, "#2456c4", 1.6, 5);
+  arrow(g, cx, cy, cx + R * x0, cy - R * y0, "#910900", 2.2, 7);
+}
+
+function readout() {
+  const THz = C / (S.lam * 1e-9) / 1e12, I = S.ax ** 2 + S.ay ** 2;
+  document.getElementById("read").innerHTML =
+    `λ = <b>${S.lam} nm</b> · frequenza <b>${Math.round(THz)} THz</b> (${LAM_NAME(S.lam)}) · intensità ∝ A<sub>x</sub>² + A<sub>y</sub>² = <b>${I.toFixed(2).replace(".", ",")}</b> · polarizzazione <b>${polarization()}</b>`;
+  document.getElementById("lamo").textContent = `${S.lam} nm`;
+  document.getElementById("phio").textContent = `${S.phi}°`;
+  document.getElementById("axo").textContent = S.ax.toFixed(2).replace(".", ",");
+  document.getElementById("ayo").textContent = S.ay.toFixed(2).replace(".", ",");
+  document.documentElement.style.setProperty("--lam", lamCSS(S.lam));
+  document.getElementById("legE").style.borderColor = lamCSS(S.lam);
+  const key = `${S.ax},${S.ay},${S.phi}`;
+  document.querySelectorAll("#presets button[data-p]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.p.split(",").map(Number).join(",") === key)));
+}
+
+// ---------- controlli ----------
+for (const id of ["lam", "phi", "ax", "ay"]) {
+  const el = document.getElementById(id);
+  el.addEventListener("input", () => { S[id] = +el.value; readout(); draw(); });
+}
+document.getElementById("presets").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-p]"); if (!b) return;
+  [S.ax, S.ay, S.phi] = b.dataset.p.split(",").map(Number);
+  for (const id of ["phi", "ax", "ay"]) document.getElementById(id).value = S[id];
+  readout(); draw();
+});
+const playBtn = document.getElementById("play");
+playBtn.addEventListener("click", () => { S.run = !S.run; playBtn.textContent = S.run ? "❚❚ pausa" : "▶ avvia"; });
+addEventListener("keydown", (e) => {
+  if (e.key === " ") { e.preventDefault(); playBtn.click(); }
+  const d = { ArrowRight: 5, ArrowLeft: -5 }[e.key];
+  if (d) { S.lam = Math.min(700, Math.max(380, S.lam + d)); document.getElementById("lam").value = S.lam; readout(); draw(); }
+});
+
+// la fase scorre a velocità costante sullo schermo: la luce viaggia sempre a c, quindi il blu (λ corta) oscilla più in fretta
+let last = performance.now();
+function tick(now) {
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  if (S.run) { S.t += dt * 2 * Math.PI * (0.45 * 620 / S.lam) * 1.6; draw(); }
+  requestAnimationFrame(tick);
+}
+// trascinamento: rotazione della vista 3-D
+cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); V.drag = [e.clientX, e.clientY]; });
+cv.addEventListener("pointermove", (e) => {
+  if (!V.drag) return;
+  V.yaw -= (e.clientX - V.drag[0]) * 0.008;
+  V.pitch = Math.max(-1.48, Math.min(1.48, V.pitch - (e.clientY - V.drag[1]) * 0.008));
+  V.drag = [e.clientX, e.clientY]; draw();
+});
+cv.addEventListener("pointerup", () => { V.drag = null; });
+cv.addEventListener("dblclick", () => { Object.assign(V, VIEW0); draw(); });
+new ResizeObserver(() => { size(); draw(); }).observe(document.getElementById("pane"));
+readout();
+requestAnimationFrame(tick);
+document.fonts?.ready.then(draw);
+
+// controlli: Ax = Ay, φ = 90° → circolare; φ = 0 → lineare a 45°
+S.ax = S.ay = 0.8; S.phi = 90; console.assert(polarization().startsWith("circolare"), polarization());
+S.phi = 0; console.assert(polarization() === "lineare, 45°", polarization());
+S.ax = S.ay = 0.8; S.phi = 90;
+</script>
+</body>
+</html>

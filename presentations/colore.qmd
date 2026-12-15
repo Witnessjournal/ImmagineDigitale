@@ -46,17 +46,27 @@ Capire **cosa** stiamo modificando quando spostiamo uno slider
 ## La luce
 
 :::columns
-:::column
-La luce è una radiazione elettromagnetica, descritta da 
+:::{.column width="38%"}
+La luce è una radiazione elettromagnetica, descritta da
 
 * intensità, o ampiezza, delle oscillazioni (*luminosità*)
 * frequenza delle oscillazioni (*colore*)
 * polarizzazione, o orientamento, delle oscillazioni (**non percepibile!**)
 :::
 
-:::column
-![Fascio monocromatico di luce](../images/wave.png)
+:::{.column width="62%"}
+<iframe src="../images/wave.html" title="Onda elettromagnetica: due componenti perpendicolari, fase, polarizzazione e colore" width="100%" height="430" style="border:0;display:block" loading="lazy"></iframe>
 :::
+:::
+
+::: notes
+Fascio monocromatico che si propaga lungo z. Il campo elettrico è la somma di due oscillazioni perpendicolari (x in verde, y in blu) con la stessa frequenza; la curva colorata è il campo risultante, le frecce grigie il vettore campo lungo il raggio, quella rossa il campo nel punto di partenza. Il riquadro a destra mostra il campo visto da chi riceve l'onda.
+
+- **Colore**: la lunghezza d'onda (380–700 nm) cambia il colore e la frequenza (c/λ, 430–790 THz). La luce viaggia sempre alla stessa velocità, quindi con λ più corta le oscillazioni sono più fitte e più rapide.
+- **Intensità**: proporzionale al quadrato delle ampiezze, A~x~² + A~y~².
+- **Polarizzazione**: con una sola componente, o con φ = 0°/180°, la polarizzazione è lineare; con ampiezze uguali e φ = ±90° è circolare; negli altri casi ellittica. Il segno di φ dà il verso di rotazione.
+- L'occhio è sensibile a colore e intensità, ma non alla polarizzazione: due fasci che differiscono solo per φ ci appaiono identici. Il filtro polarizzatore sfrutta proprio questo: elimina una componente (es. riflessi polarizzati) senza alterare i colori.
+- Trascina per ruotare la vista 3-D (doppio clic: vista iniziale) · spazio: pausa/avvio · ←→ lunghezza d'onda.
 :::
 
 

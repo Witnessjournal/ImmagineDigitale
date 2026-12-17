@@ -384,50 +384,83 @@ Paolo Bosetti
 <section id="il-colore-come-sottrazione-di-componenti" class="slide level2">
 <h2>Il colore come sottrazione di componenti</h2>
 <div class="columns">
-<div class="column">
+<div class="column smaller">
 <ul>
 <li>Nella pittura (e nella stampa) i pigmenti <strong>assorbono</strong> componenti dello spettro:
 <ul>
 <li><strong>nessun pigmento = bianco</strong></li>
 <li><strong>tutti i pigmenti = nero</strong></li>
 </ul></li>
-<li>Si usano tre primari (rosso-giallo-blu RBY, oppure ciano-magenta-giallo CYMK)</li>
-<li>I colori secondari sono quelli opposti ai primari</li>
-<li>I colori terziari sono i restanti</li>
-<li>I colori <strong>complementari</strong> sono quelli opposti</li>
+<li>Si usano tre primari: ciano-magenta-giallo (<strong>CMY</strong>; la stampa aggiunge il nero: CMYK). I pittori usano tradizionalmente rosso-giallo-blu (RYB)</li>
+<li>I colori <strong>secondari</strong> nascono dalla sovrapposizione di due primari: M + Y = rosso, C + Y = verde, C + M = blu</li>
+<li>I colori <strong>terziari</strong> mescolano un primario pieno e metà del vicino (settori corti della ruota)</li>
+<li>Il <strong>complementare</strong> di un primario è il secondario che non lo contiene: insieme assorbono tutto e danno <strong>nero</strong></li>
 </ul>
 </div><div class="column">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/RBY.png" height="500"></p>
-<figcaption>RBY</figcaption>
-</figure>
-</div>
+<iframe src="../images/mixing.html?mode=sub" title="Sintesi sottrattiva: tre inchiostri CMY su carta bianca, attivabili singolarmente, con lo spettro riflesso" width="100%" height="500" style="border:0;display:block" loading="lazy">
+</iframe>
 </div></div>
+<aside class="notes">
+<p>Tre inchiostri su carta bianca. Ogni inchiostro assorbe una banda: il ciano assorbe il rosso, il magenta il verde, il giallo il blu. A destra lo spettro nel punto indicato dal mirino: tratteggiata la luce bianca che arriva sulla carta, in grigio la parte assorbita (e da quale inchiostro), a colori quella riflessa.</p>
+<ul>
+<li>Clic sui pulsanti C, M, Y per togliere o rimettere un inchiostro; il cursore ne regola la densità (meno inchiostro → colore più chiaro).</li>
+<li>Dove due inchiostri si sovrappongono ne restano una sola banda: i secondari sottrattivi sono rosso, verde e blu, cioè i primari additivi. Al centro i tre inchiostri assorbono tutto: nero (in pratica un marrone scuro, per questo la stampa aggiunge il nero K).</li>
+<li>Trascina i cerchi per cambiare le sovrapposizioni; “anima” li allontana e li riavvicina. Passa con il mouse su una zona per vederne lo spettro.</li>
+<li>La ruota attorno ai cerchi ha 12 colori: primari (settori lunghi), secondari (medi) e <strong>terziari</strong> (corti), cioè un inchiostro pieno più metà del vicino (es. Y + ½ M = arancio). Passa sopra un settore per leggerne la miscela e il complementare (opposto, tratteggiato: insieme danno nero); clic per impostare quella miscela sui cerchi.</li>
+<li>In alto si può passare alla sintesi additiva, per confrontare le due logiche sulla stessa figura.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="il-colore-come-somma-di-componenti" class="slide level2">
 <h2>Il colore come somma di componenti</h2>
 <div class="columns">
-<div class="column">
+<div class="column smaller">
 <ul>
 <li>Nei supporti digitali (display) i pixel <strong>emettono</strong> componenti dello spettro:
 <ul>
-<li><strong>nessun pigmento = nero</strong></li>
-<li><strong>tutti i pigmenti = bianco</strong></li>
+<li><strong>nessuna luce = nero</strong></li>
+<li><strong>tutte le luci = bianco</strong></li>
 </ul></li>
 <li>Si usano tre primari (rosso-verde-blu, RGB)</li>
-<li>I colori secondari sono quelli opposti ai primari</li>
-<li>I colori terziari sono i restanti</li>
-<li>I colori <strong>complementari</strong> sono quelli opposti</li>
+<li>I colori <strong>secondari</strong> nascono dalla sovrapposizione di due primari: R + G = giallo, G + B = ciano, R + B = magenta</li>
+<li>I colori <strong>terziari</strong> mescolano un primario pieno e metà del vicino (settori corti della ruota)</li>
+<li>Il <strong>complementare</strong> di un primario è il secondario che non lo contiene: insieme danno <strong>bianco</strong></li>
 </ul>
 </div><div class="column">
-<div class="quarto-figure quarto-figure-center">
-<figure>
-<p><img data-src="../images/RGB.png" height="500"></p>
-<figcaption>RGB</figcaption>
-</figure>
-</div>
+<iframe src="../images/mixing.html?mode=add" title="Sintesi additiva: tre luci RGB su fondo nero, attivabili singolarmente, con lo spettro risultante" width="100%" height="500" style="border:0;display:block" loading="lazy">
+</iframe>
 </div></div>
+<aside class="notes">
+<p>Tre luci colorate proiettate su uno schermo nero. Ogni luce emette una sola banda dello spettro; dove le luci si sovrappongono le bande si sommano. A destra lo spettro nel punto indicato dal mirino, con il contributo di ciascuna luce.</p>
+<ul>
+<li>Clic sui pulsanti R, G, B per spegnere o accendere una luce; il cursore ne regola l’intensità (es. R pieno + G a metà = arancio).</li>
+<li>I secondari additivi (giallo, ciano, magenta) sono i primari sottrattivi: le due sintesi sono una il negativo dell’altra.</li>
+<li>R + ciano (G + B) = bianco: un primario e il suo complementare coprono tutto lo spettro.</li>
+<li>È il principio dei display: ogni pixel è fatto di tre sottopixel R, G, B così piccoli che l’occhio ne somma la luce.</li>
+<li>La ruota attorno ai cerchi ha 12 colori: primari (settori lunghi), secondari (medi) e <strong>terziari</strong> (corti), cioè una luce piena più metà della vicina (es. R + ½ G = arancio). Passa sopra un settore per leggerne la miscela e il complementare (opposto, tratteggiato: insieme danno bianco); clic per impostare quella miscela sui cerchi.</li>
+<li>Trascina i cerchi per cambiare le sovrapposizioni; “anima” li allontana e li riavvicina. In alto si può passare alla sintesi sottrattiva.</li>
+</ul>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="gli-spazi-colore" class="slide level2">
 <h2>Gli spazi-colore</h2>
